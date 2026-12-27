@@ -126,7 +126,7 @@ noscript p { padding: 20px 16px 0; color: #fff; }
 /* three-ply edge, like the real thing */
 main { background: var(--guard); padding: 44px 48px 56px; margin-bottom: 48px; border-radius: 10px 96px 10px 10px; box-shadow: 0 0 0 2px #13262f, 0 0 0 5px light-dark(#f8fbf5, #56707a), 0 18px 40px 2px #04141c59; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; }
-section > div + div { margin-top: 28px; }
+section > div + div, #groove-tools > div + div { margin-top: 28px; }
 #routine { list-style: none; margin: 20px 0 22px; padding: 0; }
 #routine li { display: flex; gap: 12px; align-items: center; min-height: 64px; border-bottom: 1px solid var(--line); }
 .step-min { width: 60px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
