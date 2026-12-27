@@ -617,27 +617,41 @@ async function openStock(t) {
     await saveFile(`${made.id}/tab`, tab); await saveSong(made); await open(made.id);
   } catch (e) { $('list-note').textContent = e.message; }
 }
-async function drawStock(songs) {
-  songs ??= await allSongs().catch(() => []);
+// What stands in for the tab library while it loads, or when it can't.
+function shelfState(title, note, retry) {
+  $('shelf-state').hidden = !title;
+  if (!title) return;
+  $('stock').hidden = true;
+  $('shelf-title').textContent = title; $('shelf-note').textContent = note; $('shelf-retry').hidden = !retry;
+}
+// Some browsers never answer when storage is blocked, so don't wait for them forever.
+const savedSongs = () => Promise.race([allSongs(), new Promise((_, no) => setTimeout(no, 3000))]);
+async function drawStock(songs, trouble = '') {
+  songs ??= await savedSongs().catch(() => []);
   let all;
-  try { all = await stock(); } catch (e) { $('list-note').textContent = e.message; return; }
+  try { all = await stock(); } catch {
+    shelfState('The tab library didn’t load.', 'Check your connection, then try again. Your own songs still work, and you can add a recording or a tab with Add a file.', true);
+    return;
+  }
+  shelfState('');
   const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), words = plain($('song-search').value).split(/[^a-z0-9#]+/).filter(Boolean);
   const mine = new Set(songs.map(s => s.stock)), kind = $('kinds').querySelector('[aria-pressed=true]').value;
   // A search looks through everything; without one, the chosen shelf is shown.
   const found = all.filter(t => words.length ? !mine.has(t.id) && words.every(w => plain(`${t.title} ${t.artist} ${t.kind} ${t.level} ${t.about}`).includes(w)) : t.kind === kind);
   $('kinds').hidden = words.length > 0;
   $('stock').hidden = !found.length;
-  if (!LOCAL) $('list-note').textContent = words.length && !found.length && $('mine').hidden ? 'Not in the library. If you have a tab for it, use Add a file.' : '';
+  if (!LOCAL) $('list-note').textContent = words.length && !found.length && !$('library').children.length ? 'Not in the library. If you have a tab for it, use Add a file.' : trouble;
   $('stock-list').replaceChildren(...found.map(t => row({ title: t.title, artist: t.about }, { has: `${t.level}, ${t.bpm} BPM`, plain: true, label: 'Open tab', action: () => openStock(t) })));
 }
 async function drawList() {
-  let songs = [];
-  try { songs = await allSongs(); } catch { $('list-note').textContent = 'This browser won’t save songs here. Private windows often block it.'; }
+  let songs = [], trouble = '';
+  try { songs = await savedSongs(); } catch { $('list-note').textContent = trouble = 'This browser won’t save songs here. Private windows often block it.'; }
   const words = $('song-search').value.toLowerCase().split(/\s+/).filter(Boolean);
   const found = songs.filter(s => words.every(w => `${s.title} ${s.artist} ${s.album}`.toLowerCase().includes(w)));
   $('library').replaceChildren(...found.map(s => row(s, { has: job?.song === s.id ? 'Writing the tab' : s.audio && s.tab ? 'Ready' : s.audio ? 'No tab yet' : s.tab ? 'Tab' : 'No tab yet', label: 'Open', action: () => open(s.id) })));
-  $('mine').hidden = !found.length;
-  await drawStock(songs);
+  $('mine-note').hidden = found.length > 0;
+  $('mine-note').textContent = songs.length ? 'None of your songs match.' : 'Nothing here yet. Open a tab from the library and it stays here with your loops and speed, or use Add a file for your own recording or tab.';
+  await drawStock(songs, trouble);
 }
 function search() {
   drawList();
@@ -699,6 +713,7 @@ export function init() {
     for (const o of $('kinds').children) o.setAttribute('aria-pressed', o === b);
     drawStock();
   };
+  $('shelf-retry').onclick = () => { $('shelf-title').textContent = 'Loading the tab library…'; $('shelf-retry').hidden = true; drawList(); };
   $('song-back').onclick = back;
   $('song-play').onclick = toggle;
   $('speed').oninput = e => { song.speed = e.target.value / 100; laps = 0; apply(); keep(); render(); };

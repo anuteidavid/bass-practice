@@ -2,7 +2,7 @@ import { STRINGS, STRING_NAMES, noteName } from './theory.js';
 import { on, playNote } from './audio.js';
 
 const svg = document.getElementById('fretboard'), NS = 'http://www.w3.org/2000/svg';
-const H = 194, TOP = 22, GAP = 32;
+let H = 194, TOP = 22, GAP = 32, FOOT = 24, K = 1; // the stylesheet sets the height; a low neck has closer strings and smaller marks
 let NUT = 200; // the headstock is to its left
 let width = 0, frets = 12, marks = [], heard = null;
 let at = { string: 1, fret: 0 }, keys = false; // the keyboard's place on the neck
@@ -54,10 +54,14 @@ function defs() {
 function draw() {
   width = svg.clientWidth;
   if (!width) return;
+  H = svg.clientHeight;
+  const low = H < 170;
+  [TOP, GAP, FOOT, K] = low ? [12, 24, 18, 0.8] : [22, 32, 24, 1];
+  svg.classList.toggle('low', low);
   frets = width > 980 ? 20 : 12;
   NUT = width > 980 ? 200 : 80;
   svg.setAttribute('viewBox', `0 0 ${width} ${H}`);
-  const wood = el('g', {}), bottom = H - 24, wide = NUT > 100;
+  const wood = el('g', {}), bottom = H - FOOT, wide = NUT > 100;
   const head = wide ? `M${NUT} 4 C${NUT - 26} 4 ${NUT - 30} -8 ${NUT - 60} -8 H-8 V${bottom - 34} C22 ${bottom + 2} 66 ${bottom + 12} 104 ${bottom + 8} C${NUT - 50} ${bottom + 4} ${NUT - 24} ${bottom - 4} ${NUT} ${bottom - 4} Z` : `M-4 -4 H${NUT} V${bottom - 4} H-4 Z`;
   wood.append(defs(), el('path', { class: 'head', d: head, fill: 'url(#maple)' }), el('path', { class: 'grain light', d: grain(0, NUT, 5, bottom - 8, 9, 1), 'clip-path': wide ? 'url(#head-clip)' : 'none' }));
   wood.querySelector('#head-clip').append(el('path', { d: head }));
@@ -70,16 +74,16 @@ function draw() {
   }
   for (let f = 1; f <= frets; f++) {
     wood.append(el('rect', { class: 'under', x: lineX(f) + 1.5, y: 0, width: 3, height: bottom - 4 }), el('rect', { x: lineX(f) - 2, y: 0, width: 4, height: bottom - 4, fill: 'url(#fret)' }));
-    if ([3, 5, 7, 9, 12, 15, 17, 19].includes(f)) wood.append(el('text', { class: 'num', x: xOf(f), y: H - 5 }, f));
+    if ([3, 5, 7, 9, 12, 15, 17, 19].includes(f)) wood.append(el('text', { class: 'num', x: xOf(f), y: H - (low ? 3 : 5) }, f));
   }
   wood.append(el('rect', { class: 'under', x: NUT + 2, y: 0, width: 4, height: bottom - 4 }), el('rect', { x: NUT - 6, y: 0, width: 8, height: bottom - 4, rx: 1, fill: 'url(#bone)' }));
   STRINGS.forEach((_, s) => {
-    const thick = 6 - s * 0.85, at = { x: pegX(s), width: width - pegX(s), height: thick };
+    const thick = (6 - s * 0.85) * K, at = { x: pegX(s), width: width - pegX(s), height: thick };
     wood.append(el('rect', { class: 'under', ...at, y: yOf(s) - thick / 2 + 4 }), el('rect', { ...at, y: yOf(s) - thick / 2, fill: 'url(#steel)' }), el('rect', { ...at, y: yOf(s) - thick / 2, fill: 'url(#wound)' }));
   });
   const pegs = el('g', {});
   STRING_NAMES.forEach((name, s) => {
-    const g = el('g', { class: 'peg', transform: `translate(${pegX(s)} ${yOf(s)})` });
+    const g = el('g', { class: 'peg', transform: `translate(${pegX(s)} ${yOf(s)}) scale(${K})` });
     g.append(el('ellipse', { class: 'under', cx: 1, cy: 4, rx: 15, ry: 14 }), el('path', { class: 'key', d: 'M-23 -6 Q-17 -9 -11 -4 H11 Q17 -9 23 -6 V6 Q17 9 11 4 H-11 Q-17 9 -23 6 Z' }), el('circle', { class: 'post', r: 13 }), el('text', { y: 5.5 }, name));
     pegs.append(g);
   });
@@ -91,13 +95,13 @@ function drawMarks() {
   const g = svg.querySelector('#marks');
   if (!g) return;
   g.replaceChildren(...marks.filter(m => m.fret <= frets).map(m => {
-    const n = el('g', { class: `mark ${m.kind || ''}`, transform: `translate(${xOf(m.fret)} ${yOf(m.string)})` });
+    const n = el('g', { class: `mark ${m.kind || ''}`, transform: `translate(${xOf(m.fret)} ${yOf(m.string)}) scale(${K})` });
     n.append(el('circle', { class: 'under', r: 14, cy: 2 }), ...(m.kind === 'next' ? [el('circle', { class: 'halo', r: 17 })] : []), el('circle', { class: 'dot', r: m.kind === 'next' ? 13 : 14 }), el('text', { y: 5 }, m.label ?? ''));
     return n;
   }));
 }
 function drawCursor() {
-  svg.querySelector('#cursor')?.replaceChildren(...(keys ? [el('circle', { r: 20, cx: xOf(Math.min(at.fret, frets)), cy: yOf(at.string) })] : []));
+  svg.querySelector('#cursor')?.replaceChildren(...(keys ? [el('circle', { r: 20 * K, cx: xOf(Math.min(at.fret, frets)), cy: yOf(at.string) })] : []));
 }
 function drawHeard() {
   const g = svg.querySelector('#heard');
@@ -105,7 +109,7 @@ function drawHeard() {
   // One pitch sits in several places and sound alone can't say which, so show them all.
   g.replaceChildren(...(heard == null ? [] : STRINGS.flatMap((open, s) => {
     const f = heard - open;
-    return f < 0 || f > frets ? [] : [el('circle', { class: 'heard', cx: xOf(f), cy: yOf(s), r: 18 })];
+    return f < 0 || f > frets ? [] : [el('circle', { class: 'heard', cx: xOf(f), cy: yOf(s), r: 18 * K })];
   })));
 }
 // The peg lines up with its string when that string is in tune.

@@ -12,8 +12,8 @@
 <body>
 <noscript><p>Bass practice needs JavaScript. Turn it on for this page and reload.</p></noscript>
 <header>
-  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
   <div class="wrap top">
+    <strong id="app-name">Bass practice</strong>
     <nav aria-label="Main">
       <a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
     </nav>
@@ -24,6 +24,7 @@
     <div class="input"><button id="listen" aria-pressed="false">Listen</button><button id="open-setup" class="plain">Input settings</button><i id="level" aria-hidden="true"></i></div>
   </div>
   <p id="input-error" class="wrap" role="alert" hidden></p>
+  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
 </header>
 
 <div id="session" hidden>
@@ -49,10 +50,10 @@
           <button>Add</button>
           <p>Groove and Neck steps remember how the tool is set up right now.</p>
         </form>
-      </div>
-      <div>
         <h2>Next lesson</h2>
         <div id="lesson-card"><div><p id="next-lesson"></p><p id="lesson-progress"></p></div><button id="open-lesson">Open lesson</button></div>
+      </div>
+      <div>
         <h2 id="progress-title"></h2>
         <p id="streak"></p>
         <ol id="days" aria-label="Minutes practised per day"></ol>
@@ -85,10 +86,9 @@
         <p id="groove-tip"></p>
       </div>
       <div>
+        <div class="says"><h1 id="verdict">See if you rush or drag</h1><p id="verdict-sub"></p></div>
         <div class="lane" role="img" aria-label="Your last 40 notes, early on the left and late on the right"><div id="hits"></div></div>
         <div class="ends"><span>60 ms early</span><span>on the beat</span><span>60 ms late</span></div>
-        <h1 id="verdict">See if you rush or drag</h1>
-        <p id="verdict-sub"></p>
       </div>
     </div>
     <div class="options">
@@ -140,13 +140,16 @@
   <section id="songs" hidden>
     <audio id="player" preload="auto"></audio>
     <div id="song-list">
-      <h1>Songs</h1>
-      <div class="find"><input id="song-search" type="search" placeholder="Song or artist" aria-label="Search by song or artist" autocomplete="off"><label class="file">Add a file<input id="song-files" type="file" multiple></label></div>
+      <div class="bar"><h1>Songs</h1>
+      <div class="find"><input id="song-search" type="search" placeholder="Song or artist" aria-label="Search by song or artist" autocomplete="off"><label class="file">Add a file<input id="song-files" type="file" multiple></label></div></div>
+      <div id="mine"><h2>Your songs</h2><p id="mine-note">Looking for songs you’ve saved…</p><ul id="library" class="songs"></ul></div>
+      <div id="shelves">
       <p id="list-note" role="status"></p>
-      <div id="mine" hidden><h2>Your songs</h2><ul id="library" class="songs"></ul></div>
+      <div id="shelf-state"><h2 id="shelf-title">Loading the tab library…</h2><p id="shelf-note">These are the tabs that come with the app. You can add your own song or tab without waiting.</p><button id="shelf-retry" hidden>Try again</button></div>
       <div id="stock" hidden><div class="between"><h2>Tabs ready to play</h2><div id="kinds" class="switch"><button value="Songs" aria-pressed="true">Songs</button><button value="Styles" aria-pressed="false">Styles</button><button value="Bach" aria-pressed="false">Bach</button></div></div><ul id="stock-list" class="songs"></ul></div>
       <div id="local" hidden><h2>On this computer</h2><ul id="local-list" class="songs"></ul></div>
       <div id="online" hidden><h2>Not in the library yet</h2><p id="online-note" role="status"></p><ul id="online-list" class="songs"></ul></div>
+      </div>
     </div>
     <div id="song-open" hidden>
       <div class="between">
