@@ -9,7 +9,7 @@ import * as songs from './songs.js';
 import * as today from './today.js';
 import * as learn from './learn.js';
 import * as home from './home.js';
-import './glide.js';
+import * as glass from './glass.js';
 
 const $ = id => document.getElementById(id);
 const VIEWS = { home, today, groove, neck: drill, songs };
@@ -26,9 +26,9 @@ function show(name) {
     v === name ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
   }
   if (name !== 'groove') groove.stop();
-  home.show(name === 'home');
   drill.show(name === 'neck');
   songs.show(name === 'songs');
+  home.show(name === 'home');
   if (name === 'today') today.refresh();
   scrollTo(0, 0);
   document.title = name === 'home' ? 'Bass practice' : `${NAMES[name]} – Bass practice`;
@@ -105,7 +105,7 @@ let lastTick = performance.now();
 setInterval(() => {
   const now = performance.now(), gone = Math.min(5, (now - lastTick) / 1000);
   lastTick = now;
-  const active = view !== 'today' && VIEWS[view].active();
+  const active = view !== 'today' && view !== 'home' && VIEWS[view].active();
   if (active) addSeconds(view, gone);
   stayAwake(active || input.live || today.running());
 }, 1000);
@@ -129,7 +129,7 @@ addEventListener('keydown', e => {
 });
 
 learn.init(set => { groove.stop(); Object.assign(data.groove, set); save(); groove.refresh(); });
-groove.init(); drill.init(); songs.init(); today.init(openTool); home.init(openTool);
+groove.init(); drill.init(); songs.init(); today.init(openTool); home.init(); glass.init();
 inputState();
-show(location.hash.slice(1));
+show(location.hash.slice(1) || 'home');
 if (location.hostname === 'bass.anuteidavid.tech') import('./move.js').then(m => m.move()).catch(e => console.warn(e)); // tried again on the next visit
