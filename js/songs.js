@@ -562,7 +562,7 @@ async function addFiles(files) {
     if (song.audio && score && !song.sync) { if (!tab) await mount(); match(); }
   } catch (e) { (song ? say : note)(e.name === 'QuotaExceededError' ? 'There isn’t enough storage left for this file.' : e.message); }
 }
-async function open(id) {
+export async function open(id) {
   close();
   const mine = ++ticket;
   song = (await allSongs()).find(s => s.id === id) || null;

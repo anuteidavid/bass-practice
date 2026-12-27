@@ -109,7 +109,7 @@ setInterval(() => {
   if (active) addSeconds(view, gone);
   stayAwake(active || input.live || today.running());
 }, 1000);
-// Your hands are on the bass, not the phone, so keep its screen on while you practise.
+// Your hands are on the bass, not the phone, so keep its screen on while you practice.
 let lock = null, asking = false;
 async function stayAwake(want) {
   if (!navigator.wakeLock || asking || document.hidden || want === !!lock) return;
@@ -132,3 +132,4 @@ learn.init(set => { groove.stop(); Object.assign(data.groove, set); save(); groo
 groove.init(); drill.init(); songs.init(); today.init(openTool); home.init(); glass.init();
 inputState();
 show(location.hash.slice(1) || 'home');
+if (location.hostname === 'bass.anuteidavid.tech') import('./move.js').then(m => m.move()).catch(e => console.warn(e)); // tried again on the next visit

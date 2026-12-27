@@ -19,6 +19,7 @@ Use `localhost`, not a file path or a LAN address: browsers only allow the micro
 - `js/groove.js`, `js/drill.js`, `js/songs.js`, `js/today.js` one file per screen
 - `js/lessons.js` the theory and rhythm lessons as data; `js/learn.js` shows them inside Neck and Groove and checks what you play. `test/lessons.test.js` checks note names, intervals and chords, so run `npm test` after editing a lesson
 - `js/ruler.js` a scale laid out in half steps; `js/groove-math.js` drum patterns, counting and timing
+- `js/move.js` brings the history and songs over from the old address, on the first visit to bass.anuteidavid.tech
 - `js/library.js` songs and files in IndexedDB, catalogue search; `js/tabview.js` tab drawing and import
 - `js/tabtext.js` text tab parser; `js/timeline.js` bars in playing order; `js/align.js` matches a tab to a recording
 - `transcriber/` the local server and tab writer: Demucs isolates the bass, Beat This finds the bars, Basic Pitch scores the notes, `notes.py` and `tab.py` turn that into a tab. Needs `uv` and `ffmpeg`. The first run downloads about 200 MB of models

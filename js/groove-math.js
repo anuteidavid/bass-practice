@@ -1,7 +1,7 @@
 // Drum patterns and timing maths, kept apart from the page so they can be tested.
 // x = hit. Sixteen steps are sixteenths, twelve are triplets or 3/4 sixteenths.
 export const PATTERNS = {
-  'Click only': { beats: 4, steps: 4, tip: 'A bare click. The hardest and most honest way to practise time.' },
+  'Click only': { beats: 4, steps: 4, tip: 'A bare click. The hardest and most honest way to practice time.' },
   Rock:     { beats: 4, steps: 16, h: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', k: 'x.......x.x.....',
     tip: 'The snare is on 2 and 4. Put your notes with the kick: on 1, on 3 and on the “and” of 3.' },
   Funk:     { beats: 4, steps: 16, h: 'xxxxxxxxxxxxxxxx', s: '....x..x.x..x...', k: 'x..x......x..x..',
