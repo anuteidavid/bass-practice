@@ -1,0 +1,107 @@
+/* The home page. The bass is drawn on a canvas that stays put while the page scrolls over it, so the glass always has it to bend. */
+#home { position: relative; }
+#stage { position: fixed; inset: 0; z-index: 0; height: 100lvh; }
+#stage canvas, #stage picture { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage canvas { opacity: 0; transition: opacity .7s var(--ease); touch-action: pan-y; }
+#stage img { width: 100%; height: 100%; object-fit: cover; }
+#stage picture { transition: opacity .5s .25s; }
+#stage.ready canvas { opacity: 1; }
+#stage.ready picture { opacity: 0; }
+#stage.grab canvas { cursor: grab; }
+#stage canvas.on-string { cursor: pointer; }
+#stage canvas.turning { cursor: grabbing; }
+
+/* Text lets the pointer through to the bass, controls don't. */
+.scene { position: relative; z-index: 1; min-height: 135svh; display: grid; align-items: center; pointer-events: none; }
+.scene :is(button, a, input, label, .slab) { pointer-events: auto; }
+.scene > .wrap { padding-block: 110px; }
+.scene:last-child { min-height: 112svh; }
+
+#hero { min-height: 100svh; align-items: end; }
+#hero > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 26px 32px; align-items: end; padding-block: 0 24px; min-height: 100svh; align-content: end; }
+.pitch { max-width: 720px; }
+#hero h1 { font-size: clamp(42px, 5.1vw, 78px); line-height: .98; letter-spacing: -.015em; font-weight: 680; }
+/* The line in the middle takes the width of the note that sounds. */
+#hears { display: block; font-stretch: var(--wide, 112%); transition: font-stretch .5s var(--ease); white-space: nowrap; }
+.pitch p { margin-top: 20px; max-width: 46ch; font-size: 20px; color: var(--ink); }
+.pitch .row { margin-top: 26px; }
+.scene .main { min-height: 54px; padding-inline: 28px; }
+.scene .link { min-height: 54px; border-radius: var(--r-pill); }
+.scene .link.main { color: var(--on-act); background: var(--act); }
+.pitch .link { background: var(--chip); box-shadow: var(--rim-small); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+#turn-pick { width: 220px; padding: 10px 18px 4px; border-radius: var(--r-lg); background: var(--chip); box-shadow: var(--rim-small); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ink); font-size: 16px; font-weight: 600; gap: 0; }
+
+#now { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 14px 14px 14px 28px; border-radius: var(--r-xl); }
+#now-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#now-list a { position: relative; display: grid; align-content: start; height: 100%; min-height: 68px; padding: 10px 16px; border-radius: 18px; color: inherit; text-decoration: none; line-height: 1.25; transition: background-color .2s; }
+#now-list a:hover { background: color-mix(in srgb, var(--act) 16%, #0000); }
+#now-list span { font-size: 16px; color: var(--muted); }
+#now-list b { font-weight: 650; font-size: 18px; text-wrap: balance; }
+#now-list i { height: 5px; margin-top: 7px; border-radius: 9px; background: linear-gradient(90deg, var(--act) calc(var(--part) * 100%), color-mix(in srgb, var(--ink) 18%, #0000) 0); }
+
+.tale { width: min(480px, 100%); padding: 34px 36px 36px; border-radius: var(--r-xl); display: grid; gap: 18px; }
+.tale h2 { font: 660 clamp(28px, 2.9vw, 40px)/1.06 var(--display); font-stretch: 108%; }
+.tale p { color: var(--ink); }
+.tale .row { gap: 8px; align-items: center; }
+.tale button:not(.main), .tale .link:not(.main) { background: color-mix(in srgb, var(--ink) 10%, #0000); border-radius: var(--r-pill); }
+.tale button:not(.main):hover, .tale .link:not(.main):hover { background: color-mix(in srgb, var(--ink) 18%, #0000); }
+.tale [aria-pressed=true]:not(.main) { background: var(--ink); color: var(--guard); }
+.tale [aria-pressed=true]:not(.main):hover { background: var(--ink); }
+#open-strings button { width: 56px; height: 56px; padding: 0; font: 700 22px/1 var(--display); }
+#open-strings button:nth-child(1) { font-stretch: 150%; }
+#open-strings button:nth-child(2) { font-stretch: 130%; }
+#open-strings button:nth-child(3) { font-stretch: 105%; }
+#open-strings button:nth-child(4) { font-stretch: 85%; }
+#open-strings button:nth-child(5) { font-stretch: 65%; }
+/* On this one the neck lies across the top, as it does in the app, and the words sit under it. */
+.low { align-items: end; }
+.low .tale { width: 100%; grid-template-columns: 1fr 1fr; gap: 24px 56px; }
+.low .tale > div { display: grid; gap: 16px; align-content: start; }
+.low > .wrap { padding-bottom: 25svh; }
+/* These slabs lie right on the bass, so they blur it enough to read over any part of it. */
+#home .slab { background: light-dark(#eef6f3d4, #0a2733cc); backdrop-filter: blur(26px) saturate(1.7); -webkit-backdrop-filter: blur(26px) saturate(1.7); }
+#shape-now { min-height: 4.4em; }
+#beat { display: grid; grid-template-columns: 52px repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: center; padding: 14px; border-radius: var(--r-md); background: var(--wood); color: var(--pearl); font-size: 15px; }
+#beat i { height: 22px; border-radius: 4px; background: #ffffff12; }
+#beat .beat { background: #ffffff26; }
+#beat .hit { background: var(--wood-dim); }
+#beat .now { background: #ffffff40; }
+#beat .hit.now { background: var(--sound); }
+#beat em { font-style: normal; text-align: center; color: #c9b3a9; font-size: 13px; background: none; }
+#beat em.beat { color: #fff; font-weight: 700; }
+#beat em.now { color: var(--sound); }
+#tabs-list, #plan { list-style: none; margin: 0; padding: 0; }
+#tabs-list li { padding-block: 12px; border-top: 1px solid var(--line); }
+#tabs-list b, #tabs-list span { display: block; }
+#tabs-list span { color: var(--muted); font-size: 16px; }
+#plan li { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; padding-block: 9px; border-top: 1px solid var(--line); }
+#plan span { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; }
+#plan b { font-weight: 600; }
+.small { font-size: 16px; }
+
+@media (min-width: 1001px) { #now { min-height: 111px; } } /* its rows come a moment later and must not push the title */
+@media (max-width: 1000px) {
+  #now { grid-template-columns: 1fr; padding: 18px 14px 14px; }
+  #now h2 { padding-inline: 16px; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 19/20) {
+  .scene { min-height: 150svh; align-items: end; }
+  .scene > .wrap, .low > .wrap { padding-block: 60svh 24svh; }
+  .scene:last-child > .wrap { padding-bottom: 110px; }
+  #hero > .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 46svh 100px; gap: 20px; }
+  #hero { min-height: 0; }
+  .pitch p { font-size: 18px; margin-top: 14px; }
+  .pitch .row { margin-top: 20px; }
+  #turn-pick { display: none; } /* a finger on the bass does the same */
+  #now-list { grid-template-columns: 1fr 1fr; }
+  #now-list a { padding-inline: 12px; }
+  .tale { width: 100%; padding: 26px 22px; }
+  .low .tale { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  #hero .row > * { flex: 1 1 100%; justify-content: center; }
+  #open-strings button { flex: 1; min-width: 0; }
+  #beat { grid-template-columns: 46px repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { #stage canvas, #stage picture, #hears { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { #home .slab, #turn-pick, .pitch .link { background: var(--guard); backdrop-filter: none; -webkit-backdrop-filter: none; } }

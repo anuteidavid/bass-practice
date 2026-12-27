@@ -4,14 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bass practice</title>
+<meta property="og:title" content="Bass practice">
+<meta property="og:description" content="Bass practice that hears you play: lessons, drums that check your timing, scales on the neck and tabs, for five-string bass.">
+<meta property="og:type" content="website">
 <meta name="description" content="Practise five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6c8c'/%3E%3Cpath d='M4 8h24M4 12h24M4 16h24M4 20h24M4 24h24' stroke='%23e2b877' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='20' r='5' fill='%23ffc42e'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#2b6c8c" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b4d64" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#b9dfe8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d4256" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 <!-- Every module at once, instead of one import after another. -->
 <link rel="modulepreload" href="js/main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/home.js" fetchpriority="low">
+<link rel="modulepreload" href="js/glass.js" fetchpriority="low">
 <link rel="modulepreload" href="js/audio.js" fetchpriority="low">
 <link rel="modulepreload" href="js/dsp.js" fetchpriority="low">
 <link rel="modulepreload" href="js/store.js" fetchpriority="low">
@@ -39,7 +45,7 @@
   <span id="neck-at" class="sr" role="status"></span>
   <div class="wrap top">
     <nav aria-label="Main">
-      <a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
+      <a href="#home" class="home-link" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20v-5.5h5V20"/></svg></a><a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
     </nav>
     <div id="tuner" class="silent" hidden>
       <b id="note">–</b>
@@ -59,6 +65,81 @@
 </div>
 
 <div id="undo" hidden><span role="status"></span><button>Undo</button></div>
+
+<main id="home">
+  <!-- Before the first paint, so neither the home page nor the app flashes up in the other's place. -->
+  <script>document.getElementById('home').hidden = /^#(today|groove|neck|songs)$/.test(location.hash);</script>
+  <div id="stage" aria-hidden="true"><picture><source srcset="assets/bass-tall.webp" media="(max-width: 860px), (max-aspect-ratio: 19/20)"><img id="bass-still" src="assets/bass-wide.webp" alt=""></picture><canvas id="bass"></canvas></div>
+
+  <section id="hero" class="scene">
+    <div class="wrap">
+      <div class="pitch">
+        <h1>Bass practice <span id="hears">that hears</span> you play</h1>
+        <p>Lessons, drums that check your timing, scales on the neck and tabs to play along with. Made for five strings, free, in your browser.</p>
+        <div class="row"><button id="home-start" class="main">Start today’s routine</button><a class="link" href="#neck">Take a lesson</a></div>
+      </div>
+      <label id="turn-pick" hidden>Turn the bass<input id="turn" type="range" min="-180" max="180" step="1" value="0"></label>
+      <div id="now" class="slab">
+        <h2 id="now-title">Where you are</h2>
+        <ul id="now-list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="wrap"><div class="slab tale">
+      <h2>Plug in, or play near the microphone</h2>
+      <p>Press Listen and the app follows every note from your microphone or audio interface. It names the string, and tells you how many cents flat or sharp it is. The tuning peg turns with you.</p>
+      <div id="open-strings" class="row" role="group" aria-label="Hear an open string"></div>
+      <div class="row"><button id="home-listen" class="main">Listen to my bass</button></div>
+      <p id="home-heard" role="status">No bass at hand? Press a string here, or on the bass itself.</p>
+    </div></div>
+  </section>
+
+  <section class="scene low">
+    <div class="wrap"><div class="slab tale">
+      <div>
+        <h2>Learn the neck while you play it</h2>
+        <p><span id="lesson-total">Short lessons</span> go from half steps to walking lines. Each one asks you to play something and checks that you did. Any scale or arpeggio shows up as a shape under your hand.</p>
+        <div class="row"><a class="link main" href="#neck">Open the lessons</a></div>
+      </div>
+      <div>
+        <div id="shapes" class="row" role="group" aria-label="Show a shape on the neck"></div>
+        <p id="shape-now" role="status"></p>
+        <div class="row"><button id="shape-play">Hear it</button></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="scene">
+    <div class="wrap"><div class="slab tale">
+      <h2>Find out if you rush or drag</h2>
+      <p>Pick a beat and play along. Every note you play is measured against the drums, in milliseconds early or late. The drums can also drop out for a few bars, to see if you keep the time alone.</p>
+      <div id="beat-names" class="row" role="group" aria-label="Drum pattern"></div>
+      <div id="beat" aria-hidden="true"></div>
+      <div class="row"><button id="beat-play" aria-pressed="false">Play the beat</button><a class="link main" href="#groove">Check my timing</a></div>
+    </div></div>
+  </section>
+
+  <section class="scene">
+    <div class="wrap"><div class="slab tale">
+      <h2 id="tabs-title">Tabs to play along with</h2>
+      <p>Slow them down, loop a hard bar and see which notes you hit. You can add your own Guitar Pro files, text tabs and recordings too.</p>
+      <ul id="tabs-list"></ul>
+      <div class="row"><a class="link main" href="#songs">Open the songs</a></div>
+    </div></div>
+  </section>
+
+  <section class="scene">
+    <div class="wrap"><div class="slab tale">
+      <h2 id="plan-title">Today’s routine</h2>
+      <ol id="plan"></ol>
+      <div class="row"><button id="plan-start" class="main">Start routine</button><a class="link" href="#today">See my progress</a></div>
+      <p>What you play is analysed on this device and never sent anywhere. Your history stays in this browser.</p>
+      <p class="small"><a href="https://github.com/anuteidavid/bass-practice">Get the version for your computer</a>, which also writes tabs from recordings.</p>
+    </div></div>
+  </section>
+</main>
 
 <main class="wrap">
   <section id="today" hidden>

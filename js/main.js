@@ -8,14 +8,16 @@ import * as drill from './drill.js';
 import * as songs from './songs.js';
 import * as today from './today.js';
 import * as learn from './learn.js';
+import * as home from './home.js';
+import * as glass from './glass.js';
 
 const $ = id => document.getElementById(id);
-const VIEWS = { today, groove, neck: drill, songs };
-const NAMES = { today: 'Today', groove: 'Groove', neck: 'Neck', songs: 'Songs' };
+const VIEWS = { home, today, groove, neck: drill, songs };
+const NAMES = { home: 'Home', today: 'Today', groove: 'Groove', neck: 'Neck', songs: 'Songs' };
 let view = '';
 
 function show(name) {
-  if (!(name in VIEWS)) name = 'today';
+  if (!(name in VIEWS)) name = 'home';
   if (name === view) return;
   view = name;
   for (const v in VIEWS) {
@@ -26,9 +28,10 @@ function show(name) {
   if (name !== 'groove') groove.stop();
   drill.show(name === 'neck');
   songs.show(name === 'songs');
+  home.show(name === 'home');
   if (name === 'today') today.refresh();
   scrollTo(0, 0);
-  document.title = name === 'today' ? 'Bass practice' : `${NAMES[name]} – Bass practice`;
+  document.title = name === 'home' ? 'Bass practice' : `${NAMES[name]} – Bass practice`;
 }
 function openTool(name, set) {
   groove.stop(); drill.stop(); songs.stop();
@@ -102,7 +105,7 @@ let lastTick = performance.now();
 setInterval(() => {
   const now = performance.now(), gone = Math.min(5, (now - lastTick) / 1000);
   lastTick = now;
-  const active = view !== 'today' && VIEWS[view].active();
+  const active = view !== 'today' && view !== 'home' && VIEWS[view].active();
   if (active) addSeconds(view, gone);
   stayAwake(active || input.live || today.running());
 }, 1000);
@@ -126,6 +129,6 @@ addEventListener('keydown', e => {
 });
 
 learn.init(set => { groove.stop(); Object.assign(data.groove, set); save(); groove.refresh(); });
-groove.init(); drill.init(); songs.init(); today.init(openTool);
+groove.init(); drill.init(); songs.init(); today.init(openTool); home.init(); glass.init();
 inputState();
-show(location.hash.slice(1) || 'today');
+show(location.hash.slice(1) || 'home');
