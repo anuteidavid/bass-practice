@@ -1,6 +1,8 @@
 import { nextLesson, open as openLesson, openRhythm } from './learn.js';
 import { ALL } from './lessons.js';
 import { offerUndo } from './undo.js';
+import { mark } from './neck.js';
+import { SHAPES, spell, box, properRoot, pitchClass } from './theory.js';
 import { data, save, secondsOn, dayKey, daysAgo, streak, restore } from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -21,6 +23,7 @@ function begin(i = 0) {
     $('today-title').textContent = 'That’s the whole routine';
     return;
   }
+  mark([]);
   session = { i, end: performance.now() + step.minutes * 60000, left: null };
   $('session').hidden = false;
   openTool(step.tool, step.set);
@@ -41,6 +44,14 @@ function tick() {
 const quit = () => { session = null; $('session').hidden = true; };
 
 // ---- Routine ----
+// Pointing at a step that has notes shows them on the neck.
+function preview(i) {
+  const set = data.routine[i]?.set, shape = set?.mode === 'shapes' && SHAPES.find(x => x.name === set.shape);
+  if (!shape) return mark([]);
+  const tones = spell(properRoot(set.root, shape.degrees), shape.degrees);
+  mark(box(tones, set.fret || 0).map(t => ({ ...t, label: t.name, kind: t.pc === pitchClass(set.root) ? 'root' : '' })));
+}
+const hush = () => { if (!$('today').hidden) mark([]); };
 function drawRoutine() {
   const editing = $('routine').classList.contains('editing');
   $('routine-edit').textContent = editing ? 'Done' : 'Edit routine';
@@ -53,7 +64,15 @@ function drawRoutine() {
     const name = document.createElement('span'); name.className = 'step-name'; name.textContent = s.name;
     if (!editing) {
       const m = document.createElement('span'); m.className = 'step-min'; m.textContent = `${s.minutes} min`;
-      li.append(m, name, button('Start here', 'Start at', () => begin(i)));
+      const go = document.createElement('button'), start = document.createElement('span');
+      go.className = 'step'; start.className = 'sr'; start.textContent = 'Start at ';
+      go.append(start, m, ' ', name);
+      go.onclick = () => begin(i);
+      go.onpointerenter = e => { if (e.pointerType === 'mouse') preview(i); };
+      go.onpointerleave = hush;
+      go.onfocus = () => { if (go.matches(':focus-visible')) preview(i); };
+      go.onblur = hush;
+      li.append(go);
       return li;
     }
     const m = document.createElement('input');
@@ -74,6 +93,8 @@ export function refresh() {
   const max = Math.max(1200, ...days.map(x => x.s)), total = days.reduce((n, x) => n + x.s, 0), run = streak();
   $('progress-title').textContent = total < 60 ? played ? 'Your last results' : 'Your practice will show up here' : `${mins(total)} in the last two weeks`;
   $('progress-empty').hidden = total >= 60 || played;
+  const weekday = (new Date().getDay() + 6) % 7;
+  $('week').innerHTML = [...'MTWTFSS'].map((d, i) => `<li${i === weekday ? ' class="today"' : ''}>${d}</li>`).join('');
   $('streak').textContent = run > 1 ? `${run} days in a row` : '';
   $('days').hidden = total < 60;
   $('days').innerHTML = days.map(({ d, s }, i) => {

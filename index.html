@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bass practice</title>
 <meta name="description" content="Practise five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6c8c'/%3E%3Cpath d='M4 8h24M4 12h24M4 16h24M4 20h24M4 24h24' stroke='%23e2b877' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='20' r='5' fill='%23ffc42e'/%3E%3C/svg%3E">
@@ -12,7 +12,8 @@
 <body>
 <noscript><p>Bass practice needs JavaScript. Turn it on for this page and reload.</p></noscript>
 <header>
-  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
+  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg></div>
+  <span id="neck-at" class="sr" role="status"></span>
   <div class="wrap top">
     <nav aria-label="Main">
       <a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
@@ -38,9 +39,12 @@
 
 <main class="wrap">
   <section id="today" hidden>
+    <div class="today-head">
+      <h1 id="today-title">20 minutes today</h1>
+      <div class="row"><button id="begin" class="main">Start routine</button><button id="routine-edit" class="quiet">Edit routine</button></div>
+    </div>
     <div class="split">
       <div>
-        <h1 id="today-title">20 minutes today</h1>
         <ol id="routine"></ol>
         <form id="add-step" hidden>
           <label>New step<input id="new-name" placeholder="Name" maxlength="60"></label>
@@ -49,15 +53,14 @@
           <button>Add</button>
           <p>Groove and Neck steps remember how the tool is set up right now.</p>
         </form>
-        <div class="row"><button id="begin" class="main">Start routine</button><button id="routine-edit">Edit routine</button></div>
       </div>
       <div>
         <div id="lesson-card"><div><h2 id="next-lesson"></h2><p id="lesson-progress"></p></div><button id="open-lesson">Open lesson</button></div>
         <h2 id="progress-title"></h2>
         <p id="streak"></p>
         <div id="progress-empty" hidden>
-          <p>Each day you practise gets a bar with its minutes. Play along in Groove with Listen on and your timing is saved here too. So is your speed when you finish a round of Find notes.</p>
-          <p>To begin, press Start routine, or open Groove, Neck or Songs and play.</p>
+          <ol id="week" aria-hidden="true"></ol>
+          <p>Each day you practise fills a bar.</p>
         </div>
         <ol id="days" aria-label="Minutes practised per day"></ol>
         <p id="best"></p>
@@ -89,6 +92,7 @@
       <div>
         <h1 id="verdict">See if you rush or drag</h1>
         <p id="verdict-sub"></p>
+        <div id="lane-off" hidden><div><button id="lane-listen">Listen</button><p id="lane-tip" role="status"></p></div></div>
         <div class="lane" role="img" aria-label="Your last 40 notes, early on the left and late on the right"><div id="hits"></div></div>
         <div class="ends"><span>60 ms early</span><span>on the beat</span><span>60 ms late</span></div>
       </div>
@@ -147,7 +151,7 @@
       <p id="list-note" role="status"></p>
       <button id="shelf-retry" hidden>Try again</button>
       <div id="mine" hidden><h2>Your songs</h2><ul id="library" class="songs"></ul></div>
-      <div id="stock" hidden><div class="between"><h2>Tabs ready to play</h2><div id="kinds" class="switch"><button value="Songs" aria-pressed="true">Songs</button><button value="Styles" aria-pressed="false">Styles</button><button value="Bach" aria-pressed="false">Bach</button></div></div><ul id="stock-list" class="songs"></ul></div>
+      <div id="stock" hidden><div class="between"><h2>Tabs ready to play</h2><div id="kinds" class="switch"><button value="Songs" aria-pressed="true">Songs</button><button value="Styles" aria-pressed="false">Styles</button><button value="Bach" aria-pressed="false">Bach</button></div></div><ul id="stock-list"></ul></div>
       <div id="local" hidden><h2>On this computer</h2><ul id="local-list" class="songs"></ul></div>
       <div id="online" hidden><h2>Not in the library yet</h2><p id="online-note" role="status"></p><ul id="online-list" class="songs"></ul></div>
     </div>

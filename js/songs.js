@@ -591,6 +591,19 @@ function row(s, { has, action, label, plain }) {
   li.append(go);
   return li;
 }
+// A song you can open: the whole row is the button.
+function openRow(s, has, action) {
+  const li = row(s, { has, action, label: 'Open', plain: s.plain }), go = li.querySelector('button'), start = document.createElement('span');
+  start.className = 'sr'; start.textContent = 'Open ';
+  const who = document.createElement('span'); who.className = 'who'; who.append(...li.querySelector('.who').childNodes);
+  li.querySelector('.who').replaceWith(who);
+  go.className = 'open'; go.removeAttribute('aria-label');
+  who.firstChild.after(' ');
+  go.replaceChildren(start, ...[...li.children].filter(x => x !== go).flatMap(x => [x, ' ']));
+  li.replaceChildren(go);
+  return li;
+}
+const LEVELS = ['Starter', 'Easy', 'Medium', 'Hard'];
 async function getTab(s) {
   const made = blank({ title: s.title, artist: s.artist, album: s.album, art: s.art, seconds: s.seconds });
   await saveSong(made); await open(made.id);
@@ -633,14 +646,20 @@ async function drawStock(songs, trouble = '') {
   const none = words.length && !found.length && $('mine').hidden;
   offer(none ? 'Clear search' : '');
   if (!LOCAL) $('list-note').textContent = none ? 'Not in the library. If you have a tab for it, use Add a file.' : trouble;
-  $('stock-list').replaceChildren(...found.map(t => row({ title: t.title, artist: t.about }, { has: `${t.level}, ${t.bpm} BPM`, plain: true, label: 'Open tab', action: () => openStock(t) })));
+  $('stock-list').replaceChildren(...LEVELS.filter(l => found.some(t => t.level === l)).map(l => {
+    const li = document.createElement('li'), h = document.createElement('h3'), list = document.createElement('ul');
+    h.textContent = l; list.className = 'songs';
+    list.append(...found.filter(t => t.level === l).map(t => openRow({ title: t.title, artist: t.about, plain: true }, `${t.bpm} BPM`, () => openStock(t))));
+    li.append(h, list);
+    return li;
+  }));
 }
 async function drawList() {
   let songs = [], trouble = '';
   try { songs = await savedSongs(); } catch { $('list-note').textContent = trouble = 'This browser won’t save songs here. Private windows often block it.'; }
   const words = $('song-search').value.toLowerCase().split(/\s+/).filter(Boolean);
   const found = songs.filter(s => words.every(w => `${s.title} ${s.artist} ${s.album}`.toLowerCase().includes(w)));
-  $('library').replaceChildren(...found.map(s => row(s, { has: job?.song === s.id ? 'Writing the tab' : s.audio && s.tab ? 'Ready' : s.audio ? 'No tab yet' : s.tab ? 'Tab' : 'No tab yet', label: 'Open', action: () => open(s.id) })));
+  $('library').replaceChildren(...found.map(s => openRow(s, job?.song === s.id ? 'Writing the tab' : s.audio && s.tab ? 'Ready' : s.audio ? 'No tab yet' : s.tab ? 'Tab' : 'No tab yet', () => open(s.id))));
   $('mine').hidden = !found.length;
   await drawStock(songs, trouble);
 }

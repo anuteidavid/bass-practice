@@ -139,8 +139,13 @@ function render() {
     const v = verdict(hits);
     $('verdict').textContent = v ? v.main : playing && input.live ? 'Play along' : 'See if you rush or drag';
     $('verdict-sub').textContent = v ? v.sub
-      : !input.live ? 'Press Listen at the top to have your timing measured. Use headphones so the drums don’t reach the microphone.'
+      : !input.live ? ''
       : playing ? `Listening for ${PATTERNS[g.pattern].swung && g.division === 2 ? 'swung eighths' : DIVISIONS[g.division]}. Results appear after 8 notes.` : 'Press Play. You get one bar of clicks before the drums start.';
+    // Nothing to show and nothing to hear with: offer Listen where the timing will appear.
+    const deaf = !v && !input.live;
+    $('lane-off').hidden = !deaf; $('verdict-sub').hidden = deaf;
+    document.querySelector('.lane').hidden = deaf; document.querySelector('.ends').hidden = deaf;
+    $('lane-tip').textContent = input.error || 'Use headphones, so the drums don’t reach the microphone.';
     const limit = 60, recent = hits.slice(-40);
     $('hits').replaceChildren(...recent.map((ms, i) => {
       const d = document.createElement('i');
@@ -201,6 +206,7 @@ export function init() {
   $('ramp-to').onchange = e => { data.groove.rampTo = clamp(+e.target.value, 40, 240); save(); refresh(); };
   for (const k of ['drums', 'click']) $(k).oninput = e => { data.groove[k] = +e.target.value; save(); levels(); };
   on('state', render);
+  $('lane-listen').onclick = () => $('listen').click();
   document.addEventListener('visibilitychange', () => { if (run) schedule(); }); // queue ahead before the browser slows this tab down
   refresh();
 }
