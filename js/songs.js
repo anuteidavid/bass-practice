@@ -618,11 +618,11 @@ async function openStock(t) {
   } catch (e) { $('list-note').textContent = e.message; }
 }
 // What stands in for the tab library while it loads, or when it can't.
-function shelfState(title, note, retry) {
+function shelfState(title, note, retry, action = 'Try again') {
   $('shelf-state').hidden = !title;
   if (!title) return;
   $('stock').hidden = true;
-  $('shelf-title').textContent = title; $('shelf-note').textContent = note; $('shelf-retry').hidden = !retry;
+  $('shelf-title').textContent = title; $('shelf-note').textContent = note; $('shelf-retry').hidden = !retry; $('shelf-retry').textContent = action;
 }
 // Some browsers never answer when storage is blocked, so don't wait for them forever.
 const savedSongs = () => Promise.race([allSongs(), new Promise((_, no) => setTimeout(no, 3000))]);
@@ -633,13 +633,15 @@ async function drawStock(songs, trouble = '') {
     shelfState('The tab library didn’t load.', 'Check your connection, then try again. Your own songs still work, and you can add a recording or a tab with Add a file.', true);
     return;
   }
-  shelfState('');
   const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), words = plain($('song-search').value).split(/[^a-z0-9#]+/).filter(Boolean);
   const mine = new Set(songs.map(s => s.stock)), kind = $('kinds').querySelector('[aria-pressed=true]').value;
   // A search looks through everything; without one, the chosen shelf is shown.
   const found = all.filter(t => words.length ? !mine.has(t.id) && words.every(w => plain(`${t.title} ${t.artist} ${t.kind} ${t.level} ${t.about}`).includes(w)) : t.kind === kind);
   $('kinds').hidden = words.length > 0;
   $('stock').hidden = !found.length;
+  if (found.length) shelfState('');
+  else if (words.length) shelfState($('library').children.length ? 'No other tabs match' : 'No tabs match', `Nothing in the library fits “${$('song-search').value.trim()}”. Try part of the title, the composer, or a style such as blues.`, true, 'Clear search');
+  else shelfState('No tabs in the library', 'Use Add a file for your own recording or tab.');
   if (!LOCAL) $('list-note').textContent = words.length && !found.length && !$('library').children.length ? 'Not in the library. If you have a tab for it, use Add a file.' : trouble;
   $('stock-list').replaceChildren(...found.map(t => row({ title: t.title, artist: t.about }, { has: `${t.level}, ${t.bpm} BPM`, plain: true, label: 'Open tab', action: () => openStock(t) })));
 }
@@ -713,7 +715,9 @@ export function init() {
     for (const o of $('kinds').children) o.setAttribute('aria-pressed', o === b);
     drawStock();
   };
-  $('shelf-retry').onclick = () => { $('shelf-title').textContent = 'Loading the tab library…'; $('shelf-retry').hidden = true; drawList(); };
+  $('shelf-retry').onclick = () => {
+    if ($('song-search').value) { $('song-search').value = ''; search(); return $('song-search').focus(); }
+    $('shelf-title').textContent = 'Loading the tab library…'; $('shelf-retry').hidden = true; drawList(); };
   $('song-back').onclick = back;
   $('song-play').onclick = toggle;
   $('speed').oninput = e => { song.speed = e.target.value / 100; laps = 0; apply(); keep(); render(); };

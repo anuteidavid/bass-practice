@@ -56,7 +56,7 @@ function draw() {
   if (!width) return;
   H = svg.clientHeight;
   const low = H < 170;
-  [TOP, GAP, FOOT, K] = low ? [12, 24, 18, 0.8] : [22, 32, 24, 1];
+  [TOP, GAP, FOOT, K] = low ? [10, (H - 35) / 4, 16, 0.75] : [22, 32, 24, 1];
   svg.classList.toggle('low', low);
   frets = width > 980 ? 20 : 12;
   NUT = width > 980 ? 200 : 80;
@@ -109,7 +109,9 @@ function drawHeard() {
   // One pitch sits in several places and sound alone can't say which, so show them all.
   g.replaceChildren(...(heard == null ? [] : STRINGS.flatMap((open, s) => {
     const f = heard - open;
-    return f < 0 || f > frets ? [] : [el('circle', { class: 'heard', cx: xOf(f), cy: yOf(s), r: 18 * K })];
+    if (f < 0 || f > frets) return [];
+    const named = marks.some(m => m.string === s && m.fret === f); // a marked note already has its name
+    return [el('circle', { class: named ? 'heard' : 'heard full', cx: xOf(f), cy: yOf(s), r: 18 * K }), ...(named ? [] : [el('text', { class: 'heard-name', x: xOf(f), y: yOf(s) + 5 * K }, noteName(heard))])];
   })));
 }
 // The peg lines up with its string when that string is in tune.

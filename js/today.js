@@ -1,6 +1,8 @@
 import { nextLesson, open as openLesson, openRhythm } from './learn.js';
 import { ALL } from './lessons.js';
 import { offerUndo } from './undo.js';
+import { mark } from './neck.js';
+import { SHAPES, spell, box, properRoot, pitchClass } from './theory.js';
 import { data, save, secondsOn, dayKey, daysAgo, streak, restore } from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -41,7 +43,17 @@ function tick() {
 const quit = () => { session = null; $('session').hidden = true; };
 
 // ---- Routine ----
+// The first scale or arpeggio in the routine, laid out on the neck while you're on this screen.
+const warmUp = () => data.routine.find(s => s.tool === 'neck' && s.set?.mode === 'shapes' && SHAPES.some(x => x.name === s.set.shape));
+function preview() {
+  if ($('today').hidden) return;
+  const set = warmUp()?.set;
+  if (!set) return mark([]);
+  const degrees = SHAPES.find(x => x.name === set.shape).degrees;
+  mark(box(spell(properRoot(set.root, degrees), degrees), set.fret || 0).map(t => ({ ...t, label: t.name, kind: t.pc === pitchClass(set.root) ? 'root' : '' })));
+}
 function drawRoutine() {
+  preview();
   const editing = $('routine').classList.contains('editing');
   $('routine-edit').textContent = editing ? 'Done' : 'Edit routine';
   $('add-step').hidden = !editing;
@@ -49,9 +61,12 @@ function drawRoutine() {
   $('today-title').textContent = data.routine.length ? `${data.routine.reduce((n, s) => n + s.minutes, 0)} minutes today` : 'Your routine is empty';
   $('routine').replaceChildren(...data.routine.map((s, i) => {
     const li = document.createElement('li');
+    li.style.setProperty('--min', s.minutes); // each step is as wide as it is long
+    if (session?.i === i) li.setAttribute('aria-current', 'step');
     const button = (text, label, fn, off) => { const b = document.createElement('button'); b.textContent = text; b.className = 'quiet'; b.disabled = !!off; b.setAttribute('aria-label', `${label} ${s.name}`); b.onclick = fn; return b; };
     const name = document.createElement('span'); name.className = 'step-name'; name.textContent = s.name;
     if (!editing) {
+      if (s === warmUp()) { const n = document.createElement('small'); n.textContent = 'Shown on the neck'; name.append(n); }
       const m = document.createElement('span'); m.className = 'step-min'; m.textContent = `${s.minutes} min`;
       li.append(m, name, button('Start here', 'Start at', () => begin(i)));
       return li;
@@ -74,7 +89,6 @@ export function refresh() {
   const max = Math.max(1200, ...days.map(x => x.s)), total = days.reduce((n, x) => n + x.s, 0), run = streak();
   $('progress-title').textContent = total < 60 ? played ? 'Your last results' : 'Your practice will show up here' : `${mins(total)} in the last two weeks`;
   $('streak').textContent = run > 1 ? `${run} days in a row` : '';
-  $('days').hidden = total < 60;
   $('days').innerHTML = days.map(({ d, s }, i) => {
     const day = d.toLocaleDateString('en', { weekday: 'short' });
     return `<li class="${i === 13 ? 'today' : ''}"><b>${s >= 60 ? Math.round(s / 60) : ''}</b><i style="height:${s / max * 100}%"></i><span aria-hidden="true">${day[0]}</span><span class="sr">${day} ${d.getDate()}: ${mins(s)}</span></li>`;

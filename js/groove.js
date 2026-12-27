@@ -139,7 +139,7 @@ function render() {
     const v = verdict(hits);
     $('verdict').textContent = v ? v.main : playing && input.live ? 'Play along' : 'See if you rush or drag';
     $('verdict-sub').textContent = v ? v.sub
-      : !input.live ? 'Press Listen at the top to have your timing measured. Use headphones so the drums don’t reach the microphone.'
+      : !input.live ? 'Press Listen to have your timing measured. Use headphones so the drums don’t reach the microphone.'
       : playing ? `Listening for ${PATTERNS[g.pattern].swung && g.division === 2 ? 'swung eighths' : DIVISIONS[g.division]}. Results appear after 8 notes.` : 'Press Play. You get one bar of clicks before the drums start.';
     const limit = 60, recent = hits.slice(-40);
     $('hits').replaceChildren(...recent.map((ms, i) => {

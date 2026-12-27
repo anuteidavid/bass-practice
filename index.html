@@ -24,8 +24,9 @@
     <div class="input"><button id="listen" aria-pressed="false">Listen</button><button id="open-setup" class="plain">Input settings</button><i id="level" aria-hidden="true"></i></div>
   </div>
   <p id="input-error" class="wrap" role="alert" hidden></p>
-  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
 </header>
+
+<div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
 
 <div id="session" hidden>
   <div class="wrap">
@@ -39,8 +40,6 @@
 
 <main class="wrap">
   <section id="today" hidden>
-    <div class="split">
-      <div>
         <div class="head"><h1 id="today-title">20 minutes today</h1><div class="row"><button id="begin" class="main">Start routine</button><button id="routine-edit">Edit routine</button></div></div>
         <ol id="routine"></ol>
         <form id="add-step" hidden>
@@ -50,6 +49,8 @@
           <button>Add</button>
           <p>Groove and Neck steps remember how the tool is set up right now.</p>
         </form>
+    <div class="rest">
+      <div>
         <h2>Next lesson</h2>
         <div id="lesson-card"><div><p id="next-lesson"></p><p id="lesson-progress"></p></div><button id="open-lesson">Open lesson</button></div>
       </div>
@@ -58,13 +59,13 @@
         <p id="streak"></p>
         <ol id="days" aria-label="Minutes practised per day"></ol>
         <p id="best"></p>
-        <table id="results" hidden><caption class="sr">Recent results</caption><tbody id="results-body"></tbody></table>
         <details>
           <summary>Back up your history</summary>
           <p id="backup-note">Your history is stored only in this browser. The copy doesn’t include songs and tabs.</p>
           <div class="row"><button id="backup">Save a copy</button><label class="file">Load a copy<input id="restore" type="file" accept="application/json,.json"></label></div>
         </details>
       </div>
+        <table id="results" hidden><caption class="sr">Recent results</caption><tbody id="results-body"></tbody></table>
     </div>
   </section>
 
@@ -124,7 +125,6 @@
       <div class="row"><button id="drill-start" class="main">Start</button><button id="shape-hear">Hear it</button><button id="show-me" hidden>Show me</button></div>
     </div>
     <div id="learn" hidden>
-      <ul id="lesson-list" class="lessons" aria-label="Lessons"></ul>
       <article>
         <h1 id="lesson-title" tabindex="-1"></h1>
         <p id="lesson-count"></p>
@@ -134,6 +134,7 @@
         <div id="lesson-do"><h2 id="lesson-task" aria-live="polite"></h2><p id="lesson-said" role="status"></p><div id="lesson-choices" class="row"></div></div>
         <div class="row"><button id="lesson-next">Next step</button><button id="lesson-hear">Hear it</button><button id="lesson-help">Show me</button><button id="lesson-back" class="quiet">Back</button></div>
       </article>
+      <ul id="lesson-list" class="lessons" aria-label="Lessons"></ul>
     </div>
   </section>
 
