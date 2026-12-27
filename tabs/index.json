@@ -140,16 +140,6 @@
 "bars": 16
 },
 {
-"id": "hava-nagila",
-"kind": "Songs",
-"title": "Hava Nagila",
-"artist": "Traditional",
-"level": "Medium",
-"about": "Eighth notes under a Phrygian dominant tune: an E major chord with F natural above it.",
-"bpm": 116,
-"bars": 8
-},
-{
 "id": "korobeiniki",
 "kind": "Songs",
 "title": "Korobeiniki",
