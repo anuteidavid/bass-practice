@@ -102,8 +102,21 @@ let lastTick = performance.now();
 setInterval(() => {
   const now = performance.now(), gone = Math.min(5, (now - lastTick) / 1000);
   lastTick = now;
-  if (view !== 'today' && VIEWS[view].active()) addSeconds(view, gone);
+  const active = view !== 'today' && VIEWS[view].active();
+  if (active) addSeconds(view, gone);
+  stayAwake(active || input.live || today.running());
 }, 1000);
+// Your hands are on the bass, not the phone, so keep its screen on while you practise.
+let lock = null, asking = false;
+async function stayAwake(want) {
+  if (!navigator.wakeLock || asking || document.hidden || want === !!lock) return;
+  asking = true;
+  try {
+    if (!want) await lock.release();
+    else { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+  } catch { /* not allowed now, such as on low battery */ }
+  asking = false;
+}
 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || $('setup').open || $('paste').open || e.target.closest('input, select, textarea')) return;

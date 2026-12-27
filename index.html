@@ -6,8 +6,31 @@
 <title>Bass practice</title>
 <meta name="description" content="Practise five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6c8c'/%3E%3Cpath d='M4 8h24M4 12h24M4 16h24M4 20h24M4 24h24' stroke='%23e2b877' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='20' r='5' fill='%23ffc42e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#2b6c8c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b4d64" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="style.css">
+<!-- Every module at once, instead of one import after another. -->
+<link rel="modulepreload" href="js/main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/audio.js" fetchpriority="low">
+<link rel="modulepreload" href="js/dsp.js" fetchpriority="low">
+<link rel="modulepreload" href="js/store.js" fetchpriority="low">
+<link rel="modulepreload" href="js/theory.js" fetchpriority="low">
+<link rel="modulepreload" href="js/neck.js" fetchpriority="low">
+<link rel="modulepreload" href="js/groove.js" fetchpriority="low">
+<link rel="modulepreload" href="js/groove-math.js" fetchpriority="low">
+<link rel="modulepreload" href="js/learn.js" fetchpriority="low">
+<link rel="modulepreload" href="js/ruler.js" fetchpriority="low">
+<link rel="modulepreload" href="js/lessons.js" fetchpriority="low">
+<link rel="modulepreload" href="js/drill.js" fetchpriority="low">
+<link rel="modulepreload" href="js/songs.js" fetchpriority="low">
+<link rel="modulepreload" href="js/undo.js" fetchpriority="low">
+<link rel="modulepreload" href="js/library.js" fetchpriority="low">
+<link rel="modulepreload" href="js/tabtext.js" fetchpriority="low">
+<link rel="modulepreload" href="js/tabview.js" fetchpriority="low">
+<link rel="modulepreload" href="js/timeline.js" fetchpriority="low">
+<link rel="modulepreload" href="js/align.js" fetchpriority="low">
+<link rel="modulepreload" href="js/today.js" fetchpriority="low">
 </head>
 <body>
 <noscript><p>Bass practice needs JavaScript. Turn it on for this page and reload.</p></noscript>
@@ -178,9 +201,10 @@
         <label id="track-pick">Part<select id="track"></select></label>
         <span id="loop-label"></span><button id="loop-clear">Clear loop</button>
       </div>
+      <p id="tab-wait" role="status" hidden>Loading the tab…</p>
       <div id="tab-box"><div id="tab"></div></div>
       <canvas id="wave" role="img" aria-label="Waveform. Drag to set a loop."></canvas>
-      <div id="bars-box"><h2>Notes you hit, bar by bar</h2><p>Click a bar to loop it.</p><div id="bars"></div></div>
+      <div id="bars-box"><h2>Notes you hit, bar by bar</h2><p>Press a bar to loop it.</p><div id="bars"></div></div>
       <div class="options">
         <label class="check"><input id="loop-on" type="checkbox" checked>Repeat the loop</label>
         <label class="check"><input id="loop-ramp" type="checkbox">Speed up 5% every 4 repeats</label>
@@ -191,6 +215,7 @@
       </div>
       <div id="match">
         <h2>Match the tab to the recording</h2><p id="match-note" role="status"></p>
+        <button id="tap-bar" class="main" hidden>Tap</button>
         <div class="row"><button id="match-auto">Match automatically</button><button id="match-tap">Tap it in</button><button id="nudge-back">Tab 20 ms earlier</button><button id="nudge-on">Tab 20 ms later</button></div>
       </div>
       <div class="saved">

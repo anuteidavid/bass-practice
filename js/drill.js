@@ -108,6 +108,7 @@ function render() {
 export function show(is) { visible = is; if (!is) { find = run = null; learn.hush(); mark([]); } render(); }
 export function refresh() {
   const n = data.neck;
+  if (!ROOTS.includes(n.root)) n.root = 'E'; // from a backup of another version
   $('root').value = n.root; $('shape').value = n.shape; $('labels').value = n.labels; $('max-fret').value = n.maxFret;
   render();
 }

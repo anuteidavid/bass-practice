@@ -170,7 +170,9 @@ function drawSteps() {
   $('groove-tip').textContent = p.tip;
 }
 export function refresh() {
-  const g = data.groove, swung = PATTERNS[g.pattern].swung;
+  const g = data.groove;
+  if (!PATTERNS[g.pattern]) g.pattern = 'Rock'; // from a backup of another version
+  const swung = PATTERNS[g.pattern].swung;
   if (swung && g.division === 4) g.division = 3; // straight sixteenths don't exist in a shuffle
   $('division').options[1].textContent = swung ? 'Swung eighths' : 'Eighths';
   $('division').options[3].disabled = !!swung;

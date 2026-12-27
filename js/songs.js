@@ -13,10 +13,12 @@ const $ = id => document.getElementById(id), player = $('player'), canvas = $('w
 const AUDIO = /\.(mp3|wav|ogg|oga|opus|flac|m4a|aac|webm)$/i;
 const isAudio = f => /^(audio|video)\//.test(f.type) || AUDIO.test(f.name);
 const clock = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+const phone = matchMedia('(max-width: 860px)');
 const say = text => { $('song-note').textContent = text; };
 
 let song = null, score = null, tl = null, view = null, viewReady = false, shown = false;
 let url = '', eq = null, laps = 0, drag = null, ticket = 0, playingTab = false, tapping = null, matching = null, waiting = false;
+let loading = false; // its tab is on the way
 let job = null, helper = true, backingUrl = '', sourceUrl = '';
 let marks = null, nextNote = 0, lastPos = 0;
 
@@ -71,8 +73,8 @@ function applyLoop() {
 
 // ---- Playing ----
 function wire() {
+  const ac = audio(); // also wakes it after a call or a locked screen
   if (eq) return;
-  const ac = audio();
   eq = ac.createBiquadFilter();
   eq.type = 'lowpass';
   ac.createMediaElementSource(player).connect(eq).connect(ac.destination);
@@ -94,6 +96,7 @@ export function toggle() {
   if (l && song.loopOn && (position() < l.a - 0.05 || position() >= l.b - 0.05)) seek(l.a);
   else if (position() >= duration() - 0.1) seek(0);
   else restartPass(position());
+  if (score && phone.matches) $('tab-box').scrollIntoView({ block: 'nearest' }); // it may be below the screen
   if (usesRecording()) {
     wire(); apply();
     player.play().catch(() => say('The browser can’t play this recording. Try an MP3, WAV, OGG or FLAC.'));
@@ -191,8 +194,10 @@ function drawNeck(now) {
   }
   if (key !== neckKey) { neckKey = key; mark(list); }
 }
-let drawn = '';
+let drawn = '', framing = 0;
+const animate = () => { framing ||= requestAnimationFrame(frame); };
 function frame() {
+  framing = 0;
   if (shown && song) {
     watch();
     const now = position();
@@ -203,8 +208,8 @@ function frame() {
     lastPos = now;
     const key = `${now.toFixed(2)}|${canvas.clientWidth}|${drag}|${duration()}`;
     if (key !== drawn) { drawn = key; draw(now); }
+    animate();
   }
-  requestAnimationFrame(frame);
 }
 function color(name) { // canvas can't read light-dark(), so let the browser resolve it
   canvas.style.color = `var(${name})`;
@@ -238,7 +243,7 @@ function render() {
   if (document.activeElement !== $('edit-title')) $('edit-title').value = song.title;
   if (document.activeElement !== $('edit-artist')) $('edit-artist').value = song.artist;
   const again = job?.song === song.id;
-  $('needs').hidden = tab && !again; $('need-audio').hidden = rec || again; $('need-tab').hidden = !rec && !again; $('own-tab').hidden = tab || again;
+  $('needs').hidden = (tab || loading) && !again; $('need-audio').hidden = rec || again; $('need-tab').hidden = !rec && !again; $('own-tab').hidden = tab || again;
   progress();
   $('no-bass-pick').hidden = !usesRecording() || !song.backing; $('no-bass').checked = !!song.noBass;
   $('write-again').hidden = !tab || !!job || !!song.stock;
@@ -253,7 +258,7 @@ function render() {
   $('loop-label').textContent = l ? tl ? barsName(song.loop) : `Loop ${clock(l.a)} to ${clock(l.b)}` : '';
   $('loop-clear').hidden = !song.loop; $('loop-save').disabled = !l;
   $('match').hidden = !both || !usesRecording();
-  $('match-auto').disabled = !!matching; $('match-tap').textContent = tapping ? 'Stop tapping' : 'Tap it in';
+  $('match-auto').disabled = !!matching; $('match-tap').textContent = tapping ? 'Stop tapping' : 'Tap it in'; $('tap-bar').hidden = !tapping;
   $('nudge-back').disabled = $('nudge-on').disabled = !song.sync || !!tapping;
   document.querySelectorAll('.saved, #song-open .options, .keys').forEach(e => { e.hidden = !rec && !tab; });
   $('loops').replaceChildren(...song.loops.map((x, i) => {
@@ -317,10 +322,12 @@ function startTapping() {
   tapping = [];
   seek(0); wire(); apply();
   player.play();
-  matchSay('Press T, or click here, on the first beat of every bar. Start at bar 1 of the tab.');
+  matchSay('Press Tap, or T on a keyboard, on the first beat of every bar. Start at bar 1 of the tab.');
   render();
+  $('tap-bar').scrollIntoView({ block: 'nearest' });
 }
 function tap() {
+  if (!tapping) return;
   tapping.push(player.currentTime - (audio().outputLatency || 0) * song.speed);
   matchSay(`${tapping.length} of ${tl.bars.length} bars tapped. Stop whenever you like, and the rest is filled in.`);
   if (tapping.length === tl.bars.length) { stop(); }
@@ -383,10 +390,19 @@ const fromName = name => {
   const n = name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/^\d{1,2}[ .-]+(?=\D)/, '').trim(), m = n.match(/^(.+?) [-–] (.+)$/);
   return m ? { artist: m[1], title: m[2] } : { title: n || 'Untitled' };
 };
-async function setAudio(file) {
-  if (job?.song === song.id) cancelTab();
-  await saveFile(`${song.id}/audio`, file);
-  Object.assign(song, { backing: false, noBass: false, audio: { name: file.name, size: file.size }, sync: null, peaks: null, sound: 'recording' });
+// A file that finished saving after you left its song.
+async function saveLater(target, fields) {
+  if (song?.id === target.id) { Object.assign(song, fields); await saveSong(song); return open(song.id); }
+  const s = (await allSongs()).find(x => x.id === target.id);
+  if (s) await saveSong({ ...s, ...fields }); else await removeSong(target.id); // deleted meanwhile
+  if (!song && shown) drawList();
+}
+async function setAudio(file, target) {
+  if (job?.song === target.id) cancelTab();
+  await saveFile(`${target.id}/audio`, file);
+  const fields = { backing: false, noBass: false, audio: { name: file.name, size: file.size }, sync: null, peaks: null, sound: 'recording' };
+  if (song !== target) return saveLater(target, fields);
+  Object.assign(song, fields);
   const old = data.songs[`${file.name}|${file.size}`]; // loops from the first version of this app
   if (old && !song.loops.length) { song.loops = old.loops || []; song.speed = old.speed || 1; }
   if (!tl) song.loop = null;
@@ -512,12 +528,14 @@ function progress() {
   else if (helper) $('writing-note').textContent = 'The app listens to the recording and writes the bass part. It takes a little longer than the song itself.';
 }
 
-async function setTab(blob, name) {
+async function setTab(blob, name, target) {
   const s = await readScore(blob, name); // read first, so a bad file changes nothing
-  if (job?.song === song.id) cancelTab();
-  await saveFile(`${song.id}/tab`, blob);
+  if (job?.song === target.id) cancelTab();
+  await saveFile(`${target.id}/tab`, blob);
+  const fields = { tab: { name }, track: null, sync: null, marks: null, loop: null };
+  if (song !== target) return saveLater(target, fields);
   stop();
-  Object.assign(song, { tab: { name }, track: null, sync: null, marks: null, loop: null });
+  Object.assign(song, fields);
   marks = null; drawMarks();
   if (song.title === 'Untitled' && s.title) { song.title = s.title; song.artist ||= s.artist; }
   await useScore(s);
@@ -536,10 +554,9 @@ async function addFiles(files) {
       await saveSong(made);
       await open(made.id);
     }
-    const id = ticket;
-    if (rec) await setAudio(rec);
-    if (id !== ticket) return;
-    if (tab) await setTab(tab, tab.name);
+    const id = ticket, target = song;
+    if (rec) await setAudio(rec, target);
+    if (tab) await setTab(tab, tab.name, target);
     if (id !== ticket) return;
     if (song.audio && !score && !tab) { writeTab(); return; }
     if (song.audio && score && !song.sync) { if (!tab) await mount(); match(); }
@@ -552,20 +569,28 @@ async function open(id) {
   if (!song) return drawList();
   song = { ...blank(), ...song, used: Date.now() };
   marks = song.marks;
-  $('song-list').hidden = true; $('song-open').hidden = false;
   say(song.tab?.written ? song.tab.faint ? 'The bass is hard to hear in this song, so expect wrong notes in this tab.' : 'This tab was written by the app from what it heard. Expect some wrong notes, mostly in fast or busy parts.' : song.about || ''); matchSay(song.sync ? 'Matched. Nudge it if the cursor runs early or late.' : 'The tab isn’t lined up with the recording yet.');
   $('song-delete').textContent = 'Delete song';
-  render(); drawMarks(); scrollTo(0, 0);
+  loading = !!song.tab;
+  if (shown) {
+    if (!$('song-list').hidden) listAt = scrollY;
+    history[history.state?.song ? 'replaceState' : 'pushState']({ song: id }, ''); // so the phone's Back returns to the list
+  }
+  $('song-list').hidden = true; $('song-open').hidden = false;
+  const slow = setTimeout(() => { if (mine === ticket && loading) $('tab-wait').hidden = false; }, 400);
+  render(); drawMarks(); scrollTo(0, 0); animate();
   await saveSong(song);
   const [rec, tab] = await Promise.all([song.audio && getFile(`${id}/audio`), song.tab && getFile(`${id}/tab`)]);
   if (mine !== ticket) return;
   if (song.audio && !rec || song.tab && !tab) { say('The browser cleared some of this song’s files. Add them again.'); if (!rec) song.audio = null; if (!tab) song.tab = null; }
   if (rec) loadAudio(rec);
   if (tab) { try { const s = await readScore(tab, song.tab.name); if (mine === ticket) await useScore(s); } catch (e) { say(e.message); } }
-  if (mine === ticket) { render(); drawMarks(); }
+  clearTimeout(slow);
+  if (mine === ticket) { loaded(); render(); drawMarks(); }
 }
+function loaded() { loading = false; $('tab-wait').hidden = true; }
 function close() {
-  stop();
+  stop(); loaded();
   ticket++; mounting++;
   matching?.terminate(); matching = null;
   view?.destroy(); view = null; viewReady = false;
@@ -576,7 +601,9 @@ function close() {
   player.removeAttribute('src'); player.load();
   if (shown) mark([]);
 }
-async function back() { close(); $('song-open').hidden = true; $('song-list').hidden = false; await drawList(); }
+let listAt = 0;
+async function back() { close(); $('song-open').hidden = true; $('song-list').hidden = false; await drawList(); scrollTo(0, listAt); }
+function leave() { back(); if (history.state?.song) history.back(); }
 
 // ---- Search ----
 let asking, wait;
@@ -622,13 +649,22 @@ async function drawLocal(text) {
   } })));
 }
 // ---- Tabs that come with the app
+let chosen = null;
 async function openStock(t) {
-  const had = (await allSongs()).find(s => s.stock === t.id);
-  if (had) return open(had.id);
+  if (chosen === t) return; // a double tap
+  chosen = t;
+  const id = ticket, stale = () => chosen !== t || id !== ticket;
   try {
-    const tab = await stockTab(t.id), made = blank({ title: t.title, artist: t.artist, about: t.about, stock: t.id, tab: { name: tab.name } });
-    await saveFile(`${made.id}/tab`, tab); await saveSong(made); await open(made.id);
-  } catch (e) { $('list-note').textContent = e.message; }
+    const had = (await allSongs()).find(s => s.stock === t.id);
+    if (stale()) return;
+    if (had) { chosen = null; return void await open(had.id); }
+    const tab = await stockTab(t.id);
+    if (stale()) return;
+    const made = blank({ title: t.title, artist: t.artist, about: t.about, stock: t.id, tab: { name: tab.name } });
+    await saveFile(`${made.id}/tab`, tab); await saveSong(made);
+    chosen = null; await open(made.id);
+  } catch (e) { if (id === ticket) $('list-note').textContent = e.message; }
+  finally { if (chosen === t) chosen = null; }
 }
 // Some browsers never answer when storage is blocked, so don't wait for them forever.
 const savedSongs = () => Promise.race([allSongs(), new Promise((_, no) => setTimeout(no, 3000))]);
@@ -683,12 +719,20 @@ function search() {
   }, 450);
 }
 
+// Fetch the tab engine while you choose a song, so the tab is there when you open one.
+let fetched = false;
+function preload() {
+  if (fetched || navigator.connection?.saveData) return;
+  fetched = true;
+  for (const f of ['alphaTab.core.min.mjs', 'alphaTab.min.mjs']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `vendor/alphatab/${f}` }));
+}
 export function show(is) {
   if (is === shown) return;
   shown = is;
   if (!is) { stop(); neckKey = ''; return; }
   neckKey = '-';
-  if (song) mount(); else { mark([]); drawList(); }
+  if (song) { mount(); animate(); } else { mark([]); drawList(); }
+  preload();
 }
 const point = edge => {
   const now = position(), l = loop();
@@ -728,7 +772,8 @@ export function init() {
     $('song-search').value = ''; $('list-note').textContent = ''; offer('');
     if (searching) { search(); $('song-search').focus(); } else drawList();
   };
-  $('song-back').onclick = back;
+  $('song-back').onclick = leave;
+  addEventListener('popstate', e => { if (shown && song && location.hash === '#songs' && !e.state?.song) back(); });
   $('song-play').onclick = toggle;
   $('speed').oninput = e => { song.speed = e.target.value / 100; laps = 0; apply(); keep(); render(); };
   $('sound').onchange = e => { const now = tl ? timeToTick(tl, times(), position()) : 0; stop(); song.sound = e.target.value; keep(); mount().then(() => { if (usesRecording() && tl) seek(tickToTime(tl, times(), now)); }); };
@@ -747,14 +792,15 @@ export function init() {
   $('loop-save').onclick = () => { song.loops.push({ name: $('loop-name').value.trim() || `Section ${song.loops.length + 1}`, ...song.loop, speed: song.speed }); $('loop-name').value = ''; saveSong(song); render(); };
   $('match-auto').onclick = () => { stop(); match(); };
   $('match-tap').onclick = () => tapping ? stop() : startTapping();
-  $('match-note').onclick = () => { if (tapping) tap(); };
+  $('tap-bar').onpointerdown = tap; // when the finger lands, not when it lifts
+  $('tap-bar').onclick = e => { if (!e.detail) tap(); }; // from the keyboard
   $('nudge-back').onclick = () => nudge(-0.02); $('nudge-on').onclick = () => nudge(0.02);
   $('edit-title').onchange = e => { song.title = e.target.value.trim() || 'Untitled'; keep(); render(); };
   $('edit-artist').onchange = e => { song.artist = e.target.value.trim(); keep(); render(); };
   $('song-delete').onclick = async e => {
     if (e.target.textContent === 'Delete song') { e.target.textContent = 'Delete it for good?'; return; }
     const id = song.id; stop(); clearTimeout(saving); if (job?.song === id) cancelTab(); song = null;
-    await removeSong(id); back();
+    await removeSong(id); leave();
   };
   const paste = () => { $('paste-error').textContent = ''; $('paste').showModal(); };
   $('paste-open').onclick = $('paste-again').onclick = paste;
@@ -786,5 +832,4 @@ export function init() {
   player.addEventListener('timeupdate', () => { if (song) watch(); }); // keeps the loop going in a hidden tab
   player.addEventListener('ended', () => { if (tapping) endTapping(); else if (loop() && song.loopOn) { seek(loop().a); player.play(); lapDone(); } render(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawn = ''; if (view) mount(); });
-  requestAnimationFrame(frame);
 }

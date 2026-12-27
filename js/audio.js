@@ -9,9 +9,12 @@ const emit = (type, detail) => bus.dispatchEvent(new CustomEvent(type, { detail 
 let ctx;
 export function audio() {
   ctx ??= new AudioContext({ latencyHint: 'interactive' });
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {}); // iPhones also pause it, for a call or a locked screen
   return ctx;
 }
+// On an iPhone, sound made in the page follows the silent switch unless it says it is playback. The microphone needs the default.
+const session = type => { if (navigator.audioSession) navigator.audioSession.type = type; };
+session('playback');
 
 export const input = { live: false, error: '', label: '' };
 let stream, nodes = [], ticket = 0;
@@ -22,6 +25,7 @@ export async function listen() {
   const ac = audio();
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'InsecureError');
+    session('auto');
     const want = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
     const id = data.settings.device;
     let got;
@@ -37,6 +41,7 @@ export async function listen() {
   } catch (e) {
     if (mine !== ticket) return false;
     listen.ready = undefined;
+    session('playback');
     input.error = {
       NotAllowedError: 'The browser blocked the input. Allow the microphone for this page, then try again.',
       NotFoundError: 'No input found. Plug in a microphone or audio interface, then try again.',
@@ -66,6 +71,7 @@ export function stopListening() {
   nodes.forEach(n => n.disconnect());
   if (nodes[1]) nodes[1].port.onmessage = null;
   stream = null; nodes = [];
+  session('playback');
   Object.assign(input, { live: false, error: '', label: '' });
   emit('pitch', null); emit('level', 0); emit('state');
 }

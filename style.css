@@ -96,11 +96,16 @@ header :focus-visible { outline-color: #fff; }
 }
 .neck-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #fff8 transparent; }
 /* Exercises on the neck keep it in view while you read. */
+/* A phone on its side has little height, so there it is the small neck that stays. */
+@media (max-height: 599px) {
+  html:has(#neck-view:not([hidden])) { scroll-padding-top: 144px; }
+  body:has(#neck-view:not([hidden])) #fretboard { height: 128px; }
+}
 @media (min-height: 600px) {
   html:has(#neck-view:not([hidden])) { scroll-padding-top: 228px; } /* or the neck would cover what has focus */
-  body:has(#neck-view:not([hidden])) header { display: contents; }
-  body:has(#neck-view:not([hidden])) .neck-scroll { position: sticky; top: 0; z-index: 4; background: var(--finish); }
 }
+body:has(#neck-view:not([hidden])) header { display: contents; }
+body:has(#neck-view:not([hidden])) .neck-scroll { position: sticky; top: 0; z-index: 4; background: var(--finish); }
 #fretboard { display: block; width: 100%; min-width: 680px; height: 212px; cursor: pointer; touch-action: manipulation; }
 /* On Groove and Songs the neck only follows along, so the tool gets the room. */
 body:has(#groove:not([hidden]), #songs:not([hidden])) #fretboard { height: 128px; }
@@ -286,6 +291,7 @@ a { color: inherit; }
 #bars button.full { color: var(--on-sound); }
 #bars button.weak { box-shadow: inset 0 0 0 2px var(--wrong); }
 #match p { margin: 6px 0 12px; }
+#tap-bar { width: 100%; min-height: 112px; margin-bottom: 12px; font-size: 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 textarea { width: 100%; font: 14px/1.35 ui-monospace, monospace; padding: 12px; border: 1px solid var(--soft); border-radius: 5px; background: var(--guard); color: var(--ink); white-space: pre; overflow: auto; resize: vertical; }
 #paste { width: min(760px, 100% - 32px); }
@@ -298,6 +304,7 @@ textarea { width: 100%; font: 14px/1.35 ui-monospace, monospace; padding: 12px; 
 #loops { list-style: none; padding: 0; margin: 14px 0 0; }
 #loops li { display: flex; gap: 6px; margin-bottom: 8px; }
 .keys { font-size: 16px; }
+@media (hover: none) and (pointer: coarse) { .keys { display: none; } }
 
 dialog { border: 0; border-radius: 14px; padding: 24px; width: min(460px, 100% - 32px); background: light-dark(#e6eee1E6, #22343aE6); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px #ffffff40, 0 18px 50px #04141c80; color: var(--ink); }
 dialog::backdrop { background: #04141c80; }
@@ -356,7 +363,7 @@ dialog p { font-size: 16px; margin-top: 6px; }
 #lesson-card button { background: var(--guard); }
 
 @media (max-width: 860px) {
-  body:has(#today:not([hidden])) #fretboard { height: 128px; }
+  body:not(:has(#neck-view:not([hidden]))) #fretboard { height: 128px; } /* from the first paint, so nothing jumps */
   .top { grid-template-columns: 1fr; gap: 8px; min-height: 0; margin-block: 0; padding: 10px 0 14px; }
   .top > * { grid-column: 1 !important; justify-self: start !important; }
   .top > nav { justify-self: stretch !important; }
@@ -404,7 +411,8 @@ dialog p { font-size: 16px; margin-top: 6px; }
   #transport { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
   #transport .speed { width: auto; }
   #transport select { width: 100%; }
-  #loop-label { grid-column: 1 / -1; }
+  #loop-label { grid-column: 1; }
+  #loop-clear { justify-self: end; }
   .find { flex-wrap: wrap; }
   .find input[type=search] { flex-basis: 100%; }
   #add-step { grid-template-columns: 1fr 1fr; }
@@ -416,6 +424,9 @@ dialog p { font-size: 16px; margin-top: 6px; }
   .options { grid-template-columns: 1fr 1fr; }
   .pair { grid-column: 1 / -1; }
 }
+@media (max-width: 860px), (pointer: coarse) { textarea { font-size: 16px; } } /* iPhones zoom in on anything smaller */
+@media (max-width: 370px) { #bpm { font-size: 56px; } .tempo { gap: 8px; } }
+@media (max-width: 340px) { #bpm { font-size: 42px; } }
 /* What to play, the answer and the next button float over the menu, so a long text never pushes them off the screen. */
 @media (max-width: 860px) and (min-height: 660px) {
   .act { position: sticky; z-index: 3; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 66px); margin: 20px -12px 0; padding: 12px; border-radius: 14px; background: var(--glass-panel); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--panel-edge); }

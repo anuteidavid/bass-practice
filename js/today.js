@@ -41,6 +41,7 @@ function tick() {
   $('session-next').textContent = next ? `Next: ${next.name}` : 'Last one';
   $('session-pause').textContent = session.left == null ? 'Pause' : 'Resume';
 }
+export const running = () => !!session && session.left == null;
 const quit = () => { session = null; $('session').hidden = true; };
 
 // ---- Routine ----
