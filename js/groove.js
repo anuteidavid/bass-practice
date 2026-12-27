@@ -44,7 +44,11 @@ export function stop() {
   document.querySelectorAll('#steps .now').forEach(e => e.classList.remove('now'));
   render();
 }
-export const toggle = () => { if (run) return stop(); grooveSide(false); start(); };
+export const toggle = () => {
+  if (run) return stop();
+  grooveSide(false); start();
+  document.querySelector('.ends').scrollIntoView({ block: 'nearest' }); // on a small phone, your result may be below the screen
+};
 
 function levels() {
   if (!run) return;
