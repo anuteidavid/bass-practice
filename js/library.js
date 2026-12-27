@@ -35,8 +35,11 @@ export async function stockTab(id) {
   return new File([await r.blob()], `${id}.alphatex`);
 }
 
+// The tab writer and the file search need the helper that npm start runs. The copy on the web doesn't have it.
+export const LOCAL = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
 // Files in the Music and Downloads folders, found by the local helper.
 export async function searchFiles(text) {
+  if (!LOCAL) return [];
   try { const r = await fetch(`/api/files?q=${encodeURIComponent(text)}`); return r.ok ? await r.json() : []; } catch { return []; }
 }
 export async function fetchFile(f) {

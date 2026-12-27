@@ -1,6 +1,6 @@
 import { audio, input, latency, on } from './audio.js';
 import { data } from './store.js';
-import { allSongs, saveSong, getFile, saveFile, removeSong, searchCatalogue, searchFiles, fetchFile, stock, stockTab } from './library.js';
+import { allSongs, saveSong, getFile, saveFile, removeSong, searchCatalogue, searchFiles, fetchFile, stock, stockTab, LOCAL } from './library.js';
 import { textToTex } from './tabtext.js';
 import { engine, readScore, mountTab } from './tabview.js';
 import { buildTimeline, bassTrack, nominalTimes, tickToTime, timeToTick, barAtTick } from './timeline.js';
@@ -421,7 +421,7 @@ function swap() {
 
 // ---- Writing the tab ----
 async function writeTab(hear = false) {
-  if (!song || job || (!hear && !song.audio)) return;
+  if (!LOCAL || !song || job || (!hear && !song.audio)) return; // on the web a recording never leaves the browser
   if (hear) stop(); // or the app would hear itself
   const mine = job = { hear, song: song.id, id: '', stage: 'Starting', part: 0, since: Date.now() };
   helper = true;
@@ -492,7 +492,7 @@ function progress() {
   $('play-youtube').href = `https://www.youtube.com/results?search_query=${q}`; $('play-spotify').href = `https://open.spotify.com/search/${q}`;
   $('play-youtube').hidden = $('play-spotify').hidden = !(here && job.stage === 'Listening');
   $('hear-done').hidden = !(here && job.stage === 'Hearing' && job.heard >= 20);
-  $('write-tab').hidden = here || !song.audio; $('write-tab').disabled = busy;
+  $('write-tab').hidden = here || !song.audio || !LOCAL; $('write-tab').disabled = busy;
   if (here && job.stage === 'Listening') {
     $('writing-title').textContent = 'Press play on the song now';
     $('writing-bar').hidden = true;
@@ -506,6 +506,7 @@ function progress() {
     $('writing-bar').value = job.part;
     $('writing-note').textContent = `${job.stage}.${m} You can use the rest of the app meanwhile, but keep this tab open.`;
   } else if (busy) $('writing-note').textContent = 'Another song’s tab is being written. You can start this one after it.';
+  else if (!LOCAL) $('writing-note').textContent = 'Import a tab you have, below. The app can also write one from a recording, but only when it runs on your own computer.';
   else if (!song.audio) $('writing-note').textContent = 'Written for you once the recording is added.';
   else if (helper) $('writing-note').textContent = 'The app listens to the recording and writes the bass part. It takes a little longer than the song itself.';
 }
@@ -625,6 +626,7 @@ async function drawStock(songs) {
   const found = all.filter(t => words.length ? !mine.has(t.id) && words.every(w => plain(`${t.title} ${t.artist} ${t.kind} ${t.level} ${t.about}`).includes(w)) : t.kind === kind);
   $('kinds').hidden = words.length > 0;
   $('stock').hidden = !found.length;
+  if (!LOCAL) $('list-note').textContent = words.length && !found.length && $('mine').hidden ? 'Not in the library. If you have a tab for it, use Add a file.' : '';
   $('stock-list').replaceChildren(...found.map(t => row({ title: t.title, artist: t.about }, { has: `${t.level}, ${t.bpm} BPM`, plain: true, label: 'Open tab', action: () => openStock(t) })));
 }
 async function drawList() {
@@ -640,6 +642,7 @@ function search() {
   drawList();
   clearTimeout(wait); asking?.abort();
   const text = $('song-search').value.trim();
+  if (!LOCAL) return;
   $('online').hidden = text.length < 3;
   drawLocal(text);
   if (text.length < 3) { $('online-list').replaceChildren(); return; }
@@ -680,6 +683,11 @@ export function keydown(e) {
   return true;
 }
 export function init() {
+  if (!LOCAL) { // on the web: play along with your own recording and tab
+    $('hear').hidden = true; $('own-tab').open = true; $('code').hidden = false;
+    $('need-audio').querySelector('h2').textContent = 'Add a recording';
+    $('need-audio').querySelector('p').textContent = 'Play along with your own file. It stays in this browser and isn’t uploaded.';
+  }
   $('song-search').oninput = search;
   for (const id of ['song-files', 'audio-file', 'audio-file-2', 'tab-file', 'tab-file-2']) $(id).onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
   const zone = $('songs');

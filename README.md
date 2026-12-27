@@ -1,9 +1,13 @@
 # Bass practice
 
+Use it online: https://anuteidavid.tech/bass-practice/
+
 A practice app for five-string bass (B E A D G). Runs in the browser with no build step. A helper on the same computer writes bass tabs from recordings.
 
     npm start        # then open http://localhost:5173
     npm test
+
+The online version is this folder, served by GitHub Pages from `main`. It has everything except writing tabs from recordings and searching for songs, which need the helper that `npm start` runs.
 
 Use `localhost`, not a file path or a LAN address: browsers only allow the microphone on localhost or HTTPS.
 
