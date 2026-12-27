@@ -82,6 +82,7 @@ function render() {
   $('fret-label').textContent = n.fret ? `Frets ${n.fret} to ${n.fret + 4}` : 'Open to fret 4';
   $('fret-down').disabled = n.fret === 0; $('fret-up').disabled = n.fret + 4 >= visibleFrets();
   let marks = [];
+  $('prompt-sub').classList.toggle('wrong', !!(find?.wrong || run?.wrong));
   $('shape-more').hidden = finding; $('shape-hear').hidden = finding;
   if (finding) {
     if (find) {

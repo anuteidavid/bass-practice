@@ -2,7 +2,7 @@ import { STRINGS, STRING_NAMES, noteName } from './theory.js';
 import { on, playNote } from './audio.js';
 
 const svg = document.getElementById('fretboard'), NS = 'http://www.w3.org/2000/svg';
-const H = 212, TOP = 24, GAP = 36;
+const H = 194, TOP = 22, GAP = 32;
 let NUT = 200; // the headstock is to its left
 let width = 0, frets = 12, marks = [], heard = null;
 let at = { string: 1, fret: 0 }, keys = false; // the keyboard's place on the neck
@@ -92,12 +92,12 @@ function drawMarks() {
   if (!g) return;
   g.replaceChildren(...marks.filter(m => m.fret <= frets).map(m => {
     const n = el('g', { class: `mark ${m.kind || ''}`, transform: `translate(${xOf(m.fret)} ${yOf(m.string)})` });
-    n.append(el('circle', { class: 'under', r: 15, cy: 3 }), el('circle', { class: 'dot', r: 15 }), el('text', { y: 5 }, m.label ?? ''));
+    n.append(el('circle', { class: 'under', r: 14, cy: 2 }), ...(m.kind === 'next' ? [el('circle', { class: 'halo', r: 17 })] : []), el('circle', { class: 'dot', r: m.kind === 'next' ? 13 : 14 }), el('text', { y: 5 }, m.label ?? ''));
     return n;
   }));
 }
 function drawCursor() {
-  svg.querySelector('#cursor')?.replaceChildren(...(keys ? [el('circle', { r: 21, cx: xOf(Math.min(at.fret, frets)), cy: yOf(at.string) })] : []));
+  svg.querySelector('#cursor')?.replaceChildren(...(keys ? [el('circle', { r: 20, cx: xOf(Math.min(at.fret, frets)), cy: yOf(at.string) })] : []));
 }
 function drawHeard() {
   const g = svg.querySelector('#heard');
@@ -138,7 +138,7 @@ on('note', ({ midi }) => {
 export function mark(list) { marks = list; drawMarks(); reveal(); }
 // On a narrow screen the neck scrolls sideways, so bring the next note into view.
 function reveal() {
-  const aim = marks.find(m => m.kind === 'next' && m.fret <= frets);
+  const aim = marks.find(m => (m.kind === 'next' || m.kind === 'now') && m.fret <= frets);
   if (aim) bring(aim.fret);
 }
 function bring(fret) {

@@ -185,7 +185,7 @@ function drawNeck(now) {
       const same = tl.notes.slice(nextNote, nextNote + 6).filter(n => n.tick === first.tick), on = first.time <= now + 0.02;
       const then = tl.notes.find((n, i) => i > nextNote && n.tick > first.tick);
       if (then && !same.some(s => s.string === then.string && s.fret === then.fret)) list.push({ ...then, label: label(then), kind: 'dim' });
-      list.push(...same.map(n => ({ ...n, label: label(n), kind: on && playing() ? 'next' : 'root' })));
+      list.push(...same.map(n => ({ ...n, label: label(n), kind: on && playing() ? 'now' : 'root' })));
     }
     key = list.map(m => `${m.string}.${m.fret}.${m.kind}`).join();
   }
@@ -219,15 +219,15 @@ function draw(now = position()) {
   const c = canvas.getContext('2d'), l = drag ? { a: Math.min(...drag), b: Math.max(...drag) } : loop();
   c.setTransform(r, 0, 0, r, 0, 0);
   c.clearRect(0, 0, w, h);
-  if (l) { c.fillStyle = color('--sound'); c.fillRect(l.a / d * w, 0, (l.b - l.a) / d * w, h); }
+  if (l) { c.fillStyle = color('--wood-line'); c.fillRect(l.a / d * w, 0, (l.b - l.a) / d * w, h); }
   if (tl && song.sync && tl.bars.length < w / 5) { c.fillStyle = color('--wood-line'); for (const t of song.sync) c.fillRect(t / d * w, 0, 1, h); }
-  const plain = color('--wood-dim'), dark = color('--on-sound');
+  const plain = color('--wood-dim'), inside = color('--pearl');
   if (song.peaks) for (let x = 0; x < w; x += 3) {
     const p = song.peaks[Math.floor(x / w * song.peaks.length)], t = x / w * d;
-    c.fillStyle = l && t >= l.a && t <= l.b ? dark : plain;
+    c.fillStyle = l && t >= l.a && t <= l.b ? inside : plain;
     c.fillRect(x, h / 2 - p * h * 0.46, 2, Math.max(1, p * h * 0.92));
   }
-  c.fillStyle = color('--pearl');
+  c.fillStyle = color('--sound');
   c.fillRect(now / d * w - 1, 0, 3, h);
 }
 
