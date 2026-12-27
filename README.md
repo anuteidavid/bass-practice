@@ -1,6 +1,6 @@
 # Bass practice
 
-Use it online: https://anuteidavid.tech/bass-practice/
+Use it online: https://bass.anuteidavid.tech/
 
 A practice app for five-string bass (B E A D G). Runs in the browser with no build step. A helper on the same computer writes bass tabs from recordings.
 
