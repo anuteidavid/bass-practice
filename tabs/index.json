@@ -1,0 +1,532 @@
+[
+{
+"id": "twinkle-twinkle-little-star",
+"kind": "Songs",
+"title": "Twinkle, Twinkle, Little Star",
+"artist": "Traditional",
+"level": "Starter",
+"about": "One note per chord. A good first tab.",
+"bpm": 84,
+"bars": 12
+},
+{
+"id": "ode-to-joy",
+"kind": "Songs",
+"title": "Ode to Joy",
+"artist": "Beethoven",
+"level": "Starter",
+"about": "Roots and fifths in D.",
+"bpm": 100,
+"bars": 16
+},
+{
+"id": "jingle-bells",
+"kind": "Songs",
+"title": "Jingle Bells",
+"artist": "J. Pierpont",
+"level": "Starter",
+"about": "Roots and fifths, with a small walk into each change.",
+"bpm": 120,
+"bars": 16
+},
+{
+"id": "silent-night",
+"kind": "Songs",
+"title": "Silent Night",
+"artist": "F. Gruber",
+"level": "Starter",
+"about": "Three beats to the bar.",
+"bpm": 88,
+"bars": 24
+},
+{
+"id": "amazing-grace",
+"kind": "Songs",
+"title": "Amazing Grace",
+"artist": "Traditional",
+"level": "Starter",
+"about": "Slow three. Let every note ring.",
+"bpm": 84,
+"bars": 17
+},
+{
+"id": "when-the-saints-go-marching-in",
+"kind": "Songs",
+"title": "When the Saints Go Marching In",
+"artist": "Traditional",
+"level": "Easy",
+"about": "New Orleans walking bass, one note on every beat.",
+"bpm": 132,
+"bars": 16
+},
+{
+"id": "house-of-the-rising-sun",
+"kind": "Songs",
+"title": "House of the Rising Sun",
+"artist": "Traditional",
+"level": "Easy",
+"about": "The famous minor chord loop, with a bass line that walks between the chords.",
+"bpm": 116,
+"bars": 32
+},
+{
+"id": "oh-susanna",
+"kind": "Songs",
+"title": "Oh! Susanna",
+"artist": "Stephen Foster",
+"level": "Easy",
+"about": "Country two-beat.",
+"bpm": 126,
+"bars": 17
+},
+{
+"id": "auld-lang-syne",
+"kind": "Songs",
+"title": "Auld Lang Syne",
+"artist": "Traditional",
+"level": "Easy",
+"about": "Long notes and a clean change every bar.",
+"bpm": 92,
+"bars": 17
+},
+{
+"id": "scarborough-fair",
+"kind": "Songs",
+"title": "Scarborough Fair",
+"artist": "Traditional",
+"level": "Easy",
+"about": "A Dorian tune in three.",
+"bpm": 108,
+"bars": 18
+},
+{
+"id": "greensleeves",
+"kind": "Songs",
+"title": "Greensleeves",
+"artist": "Traditional",
+"level": "Easy",
+"about": "Minor key, three beats, two sections.",
+"bpm": 126,
+"bars": 33
+},
+{
+"id": "canon-in-d",
+"kind": "Songs",
+"title": "Canon in D",
+"artist": "Pachelbel",
+"level": "Easy",
+"about": "The original eight-note bass line, then the same line moving in quarters and eighths.",
+"bpm": 66,
+"bars": 13
+},
+{
+"id": "drunken-sailor",
+"kind": "Songs",
+"title": "Drunken Sailor",
+"artist": "Traditional",
+"level": "Medium",
+"about": "Driving eighth notes on two chords.",
+"bpm": 120,
+"bars": 16
+},
+{
+"id": "minuet-in-g",
+"kind": "Songs",
+"title": "Minuet in G",
+"artist": "Petzold",
+"level": "Medium",
+"about": "The tune from Anna Magdalena Bach’s notebook over a bass line in three.",
+"bpm": 112,
+"bars": 16
+},
+{
+"id": "hava-nagila",
+"kind": "Songs",
+"title": "Hava Nagila",
+"artist": "Traditional",
+"level": "Medium",
+"about": "Eighth notes under a Phrygian dominant tune: an E major chord with F natural above it.",
+"bpm": 116,
+"bars": 8
+},
+{
+"id": "korobeiniki",
+"kind": "Songs",
+"title": "Korobeiniki",
+"artist": "Russian folk song",
+"level": "Medium",
+"about": "The tune many people know from Tetris, with a bouncing octave bass.",
+"bpm": 138,
+"bars": 24
+},
+{
+"id": "carol-of-the-bells",
+"kind": "Songs",
+"title": "Carol of the Bells",
+"artist": "M. Leontovych",
+"level": "Medium",
+"about": "A line that steps down under a repeating bell figure.",
+"bpm": 160,
+"bars": 17
+},
+{
+"id": "the-entertainer",
+"kind": "Songs",
+"title": "The Entertainer",
+"artist": "Scott Joplin",
+"level": "Medium",
+"about": "Ragtime over a walking line.",
+"bpm": 144,
+"bars": 17
+},
+{
+"id": "in-the-hall-of-the-mountain-king",
+"kind": "Songs",
+"title": "In the Hall of the Mountain King",
+"artist": "Grieg",
+"level": "Hard",
+"about": "The bass has the tune. Start slowly, then speed it up as Grieg does.",
+"bpm": 112,
+"bars": 16
+},
+{
+"id": "rock-eighths-in-e",
+"kind": "Styles",
+"title": "Rock eighths in E",
+"artist": "Style study",
+"level": "Starter",
+"about": "Even eighth notes. Aim for the same volume on every one.",
+"bpm": 124,
+"bars": 16
+},
+{
+"id": "pop-ballad-in-g",
+"kind": "Styles",
+"title": "Pop ballad in G",
+"artist": "Style study",
+"level": "Starter",
+"about": "Four chords and long notes. Hold each one for its full length.",
+"bpm": 72,
+"bars": 16
+},
+{
+"id": "12-bar-blues-in-a",
+"kind": "Styles",
+"title": "12-bar blues in A",
+"artist": "Style study",
+"level": "Easy",
+"about": "The form behind thousands of blues and rock songs. The last bar brings it home.",
+"bpm": 108,
+"bars": 13
+},
+{
+"id": "roots-reggae-in-g-minor",
+"kind": "Styles",
+"title": "Roots reggae in G minor",
+"artist": "Style study",
+"level": "Easy",
+"about": "Leave the first beat empty. The rests are the groove.",
+"bpm": 76,
+"bars": 16
+},
+{
+"id": "low-b-rock-in-b-minor",
+"kind": "Styles",
+"title": "Low B rock in B minor",
+"artist": "Style study",
+"level": "Easy",
+"about": "Made for the fifth string. Mute the others while the low B rings.",
+"bpm": 92,
+"bars": 16
+},
+{
+"id": "punk-in-a",
+"kind": "Styles",
+"title": "Punk in A",
+"artist": "Style study",
+"level": "Easy",
+"about": "Fast eighths. Stay loose.",
+"bpm": 172,
+"bars": 16
+},
+{
+"id": "classic-soul-in-c",
+"kind": "Styles",
+"title": "Classic soul in C",
+"artist": "Style study",
+"level": "Medium",
+"about": "A busy melodic line built from chord notes and passing notes.",
+"bpm": 112,
+"bars": 16
+},
+{
+"id": "disco-octaves-in-a-minor",
+"kind": "Styles",
+"title": "Disco octaves in A minor",
+"artist": "Style study",
+"level": "Medium",
+"about": "Low and high root in turn. Keep both notes short and equal.",
+"bpm": 118,
+"bars": 16
+},
+{
+"id": "bossa-nova-in-d-minor",
+"kind": "Styles",
+"title": "Bossa nova in D minor",
+"artist": "Style study",
+"level": "Medium",
+"about": "Root and fifth with a push into beat three.",
+"bpm": 126,
+"bars": 16
+},
+{
+"id": "new-orleans-groove-in-f",
+"kind": "Styles",
+"title": "New Orleans groove in F",
+"artist": "Style study",
+"level": "Medium",
+"about": "A three-plus-three-plus-two accent under a straight beat.",
+"bpm": 104,
+"bars": 16
+},
+{
+"id": "slow-blues-shuffle-in-e",
+"kind": "Styles",
+"title": "Slow blues shuffle in E",
+"artist": "Style study",
+"level": "Medium",
+"about": "Long-short eighths over twelve bars.",
+"bpm": 74,
+"bars": 13
+},
+{
+"id": "one-chord-funk-in-e",
+"kind": "Styles",
+"title": "One-chord funk in E",
+"artist": "Style study",
+"level": "Hard",
+"about": "Sixteenths with dead notes. Everything hangs on beat one.",
+"bpm": 98,
+"bars": 16
+},
+{
+"id": "walking-jazz-in-f",
+"kind": "Styles",
+"title": "Walking jazz in F",
+"artist": "Style study",
+"level": "Hard",
+"about": "Two-five-one changes. A half step leads into nearly every chord.",
+"bpm": 132,
+"bars": 16
+},
+{
+"id": "metal-gallop-in-e-minor",
+"kind": "Styles",
+"title": "Metal gallop in E minor",
+"artist": "Style study",
+"level": "Hard",
+"about": "One long, two short. Start with your plucking hand at half speed.",
+"bpm": 138,
+"bars": 16
+},
+{
+"id": "cello-suite-1-prelude",
+"kind": "Bach",
+"title": "Cello Suite 1: Prelude",
+"artist": "J. S. Bach",
+"level": "Medium",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 66,
+"bars": 42
+},
+{
+"id": "cello-suite-1-allemande",
+"kind": "Bach",
+"title": "Cello Suite 1: Allemande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 66,
+"bars": 33
+},
+{
+"id": "cello-suite-1-courante",
+"kind": "Bach",
+"title": "Cello Suite 1: Courante",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 84,
+"bars": 43
+},
+{
+"id": "cello-suite-1-sarabande",
+"kind": "Bach",
+"title": "Cello Suite 1: Sarabande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 48,
+"bars": 16
+},
+{
+"id": "cello-suite-1-minuet-1",
+"kind": "Bach",
+"title": "Cello Suite 1: Minuet 1",
+"artist": "J. S. Bach",
+"level": "Medium",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 108,
+"bars": 24
+},
+{
+"id": "cello-suite-1-minuet-2",
+"kind": "Bach",
+"title": "Cello Suite 1: Minuet 2",
+"artist": "J. S. Bach",
+"level": "Medium",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 108,
+"bars": 24
+},
+{
+"id": "cello-suite-1-gigue",
+"kind": "Bach",
+"title": "Cello Suite 1: Gigue",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "G major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 96,
+"bars": 35
+},
+{
+"id": "cello-suite-3-prelude",
+"kind": "Bach",
+"title": "Cello Suite 3: Prelude",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 84,
+"bars": 88
+},
+{
+"id": "cello-suite-3-allemande",
+"kind": "Bach",
+"title": "Cello Suite 3: Allemande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 54,
+"bars": 25
+},
+{
+"id": "cello-suite-3-courante",
+"kind": "Bach",
+"title": "Cello Suite 3: Courante",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 120,
+"bars": 85
+},
+{
+"id": "cello-suite-3-sarabande",
+"kind": "Bach",
+"title": "Cello Suite 3: Sarabande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 50,
+"bars": 24
+},
+{
+"id": "cello-suite-3-bourr-es",
+"kind": "Bach",
+"title": "Cello Suite 3: Bourrées",
+"artist": "J. S. Bach",
+"level": "Medium",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 126,
+"bars": 53
+},
+{
+"id": "cello-suite-3-gigue",
+"kind": "Bach",
+"title": "Cello Suite 3: Gigue",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "C major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 92,
+"bars": 109
+},
+{
+"id": "cello-suite-4-prelude",
+"kind": "Bach",
+"title": "Cello Suite 4: Prelude",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 100,
+"bars": 91
+},
+{
+"id": "cello-suite-4-allemande",
+"kind": "Bach",
+"title": "Cello Suite 4: Allemande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 84,
+"bars": 41
+},
+{
+"id": "cello-suite-4-courante",
+"kind": "Bach",
+"title": "Cello Suite 4: Courante",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 92,
+"bars": 65
+},
+{
+"id": "cello-suite-4-sarabande",
+"kind": "Bach",
+"title": "Cello Suite 4: Sarabande",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 60,
+"bars": 32
+},
+{
+"id": "cello-suite-4-bourr-e-1",
+"kind": "Bach",
+"title": "Cello Suite 4: Bourrée 1",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 120,
+"bars": 49
+},
+{
+"id": "cello-suite-4-bourr-e-2",
+"kind": "Bach",
+"title": "Cello Suite 4: Bourrée 2",
+"artist": "J. S. Bach",
+"level": "Medium",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 120,
+"bars": 13
+},
+{
+"id": "cello-suite-4-gigue",
+"kind": "Bach",
+"title": "Cello Suite 4: Gigue",
+"artist": "J. S. Bach",
+"level": "Hard",
+"about": "E flat major. The cello part an octave lower, where it fits a five-string.",
+"bpm": 110,
+"bars": 43
+}
+]

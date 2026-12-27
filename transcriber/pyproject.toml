@@ -1,0 +1,23 @@
+[project]
+name = "bass-practice-transcriber"
+version = "0.1.0"
+description = "Writes bass tabs from recordings, on this computer"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch==2.8.0",
+  "torchaudio==2.8.0",
+  "demucs==4.0.1",
+  "beat-this",
+  "onnxruntime",
+  "numpy",
+  "scipy",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }

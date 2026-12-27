@@ -1,0 +1,61 @@
+# name | by | level | beats | bpm | feel | about
+# c: chords, one bar between bars; two chords share a bar.  m: melody as note/length in eighths, a length holds until changed.  b: a written bass line in the same form.
+= Twinkle, Twinkle, Little Star | Traditional | Starter | 4 | 84 | slow | One note per chord. A good first tab.
+c: C | F C | F C | G7 C | C F | C G7 | C F | C G7 | C | F C | F C | G7 C
+m: c4/2 c4 g4 g4 | a4 a4 g4/4 | f4/2 f4 e4 e4 | d4 d4 c4/4 | g4/2 g4 f4 f4 | e4 e4 d4/4 | g4/2 g4 f4 f4 | e4 e4 d4/4 | c4/2 c4 g4 g4 | a4 a4 g4/4 | f4/2 f4 e4 e4 | d4 d4 c4/4
+= Ode to Joy | Beethoven | Starter | 4 | 100 | two | Roots and fifths in D.
+c: D | A | D | A | D | A | D | A D | A D | A D | A F#7 | Bm A | D | A | D | A D
+m: f#4/2 f#4 g4 a4 | a4 g4 f#4 e4 | d4 d4 e4 f#4 | f#4/3 e4/1 e4/4 | f#4/2 f#4 g4 a4 | a4 g4 f#4 e4 | d4 d4 e4 f#4 | e4/3 d4/1 d4/4 | e4/2 e4 f#4 d4 | e4 f#4/1 g4 f#4/2 d4 | e4 f#4/1 g4 f#4/2 e4 | d4 e4 a3/4 | f#4/2 f#4 g4 a4 | a4 g4 f#4 e4 | d4 d4 e4 f#4 | e4/3 d4/1 d4/4
+= Jingle Bells | J. Pierpont | Starter | 4 | 120 | two | Roots and fifths, with a small walk into each change.
+c: G | G | G | G | C | G | A7 | D7 | G | G | G | G | C | G | D7 | G
+m: b4/2 b4 b4/4 | b4/2 b4 b4/4 | b4/2 d5 g4/3 a4/1 | b4/8 | c5/2 c5 c5/3 c5/1 | c5/2 b4 b4 b4/1 b4 | b4/2 a4 a4 b4 | a4/4 d5 | b4/2 b4 b4/4 | b4/2 b4 b4/4 | b4/2 d5 g4/3 a4/1 | b4/8 | c5/2 c5 c5/3 c5/1 | c5/2 b4 b4 b4/1 b4 | d5/2 d5 c5 a4 | g4/8
+= Silent Night | F. Gruber | Starter | 3 | 88 | waltz | Three beats to the bar.
+c: C | C | C | C | G7 | G7 | C | C | F | F | C | C | F | F | C | C | G7 | G7 | C | C | C | G7 | C | C
+m: g4/3 a4/1 g4/2 | e4/6 | g4/3 a4/1 g4/2 | e4/6 | d5/4 d5/2 | b4/6 | c5/4 c5/2 | g4/6 | a4/4 a4/2 | c5/3 b4/1 a4/2 | g4/3 a4/1 g4/2 | e4/6 | a4/4 a4/2 | c5/3 b4/1 a4/2 | g4/3 a4/1 g4/2 | e4/6 | d5/4 d5/2 | f5/3 d5/1 b4/2 | c5/6 | e5/6 | c5/2 g4 e4 | g4/3 f4/1 d4/2 | c4/6 | c4/6
+= Amazing Grace | Traditional | Starter | 3 | 84 | waltz | Slow three. Let every note ring.
+c: G | G | G | C | G | G | Em | D | D | G | G7 | C | G | G | D7 | G | G
+m: -/4 d4/2 | g4/4 b4/1 g4 | b4/4 a4/2 | g4/4 e4/2 | d4/4 d4/2 | g4/4 b4/1 g4 | b4/4 a4/2 | d5/6 | d5/4 b4/2 | d5/4 b4/1 g4 | b4/4 a4/2 | g4/4 e4/2 | d4/4 d4/2 | g4/4 b4/1 g4 | b4/4 a4/2 | g4/6 | g4/6
+= When the Saints Go Marching In | Traditional | Easy | 4 | 132 | walk | New Orleans walking bass, one note on every beat.
+swing
+c: C | C | C | C | C | C | C | G7 | C | C | C7 | F | F | C | C G7 | C
+m: -/2 c4 e4 f4 | g4/8 | -/2 c4 e4 f4 | g4/8 | -/2 c4 e4 f4 | g4/4 e4 | c4 e4 | d4/8 | -/2 e4 e4 d4 | c4/6 c4/2 | e4/4 g4/2 g4 | f4/8 | -/4 e4/2 f4 | g4/4 e4 | c4 d4 | c4/8
+= House of the Rising Sun | Traditional | Easy | 3 | 116 | waltz | The famous minor chord loop, with a bass line that walks between the chords.
+c: Am | C | D | F | Am | C | E | E7 | Am | C | D | F | Am | E | Am | E7 | Am | C | D | F | Am | C | E | E7 | Am | C | D | F | Am | E | Am | Am
+= Oh! Susanna | Stephen Foster | Easy | 4 | 126 | two | Country two-beat.
+c: C | C | C | C | G7 | C | C | C G7 | C | F | F | C | G7 | C | C | C G7 | C
+m: -/6 c4/1 d4 | e4/2 g4 g4/3 a4/1 | g4/2 e4 c4/3 d4/1 | e4/2 e4 d4 c4 | d4/6 c4/1 d4 | e4/2 g4 g4/3 a4/1 | g4/2 e4 c4/3 d4/1 | e4/2 e4 d4 d4 | c4/8 | f4/4 f4 | a4/2 a4/4 a4/2 | g4 g4 e4 c4 | d4/6 c4/1 d4 | e4/2 g4 g4/3 a4/1 | g4/2 e4 c4/3 d4/1 | e4/2 e4 d4 d4 | c4/8
+= Auld Lang Syne | Traditional | Easy | 4 | 92 | slow | Long notes and a clean change every bar.
+c: F | F | C7 | F | Bb | F | C7 | Bb C7 | F | F | C7 | F | Bb | F | C7 | Bb C7 | F
+m: -/6 c4/2 | f4/3 f4/1 f4/2 a4 | g4/3 f4/1 g4/2 a4 | f4/3 f4/1 a4/2 c5 | d5/6 d5/2 | c5/3 a4/1 a4/2 f4 | g4/3 f4/1 g4/2 a4 | f4/3 d4/1 d4/2 c4 | f4/6 d5/2 | c5/3 a4/1 a4/2 f4 | g4/3 f4/1 g4/2 d5 | c5/3 a4/1 a4/2 c5 | d5/6 d5/2 | c5/3 a4/1 a4/2 f4 | g4/3 f4/1 g4/2 a4 | f4/3 d4/1 d4/2 c4 | f4/8
+= Scarborough Fair | Traditional | Easy | 3 | 108 | waltz | A Dorian tune in three.
+c: Dm | Dm | C | Dm | Dm | F | G | Am | Dm | Dm | F | Dm | C | Dm | C | Am | Dm | Dm
+m: d4/4 d4/2 | a4 a4 a4 | e4/3 f4/1 e4/2 | d4/6 | -/2 a4 c5 | d5/4 c5/2 | a4 b4 g4 | a4/6 | -/4 d5/2 | d5/4 d5/2 | c5/4 a4/2 | a4 g4 f4 | e4 c4/4 | d4/4 a4/2 | g4/4 f4/2 | e4 d4 c4 | d4/6 | d4/6
+= Greensleeves | Traditional | Easy | 3 | 126 | waltz | Minor key, three beats, two sections.
+c: Am | Am | Am | G | G | Am | Am | E | E | Am | Am | G | G | Am | E | Am | Am | C | C | G | G | Am | Am | E | E | C | C | G | G | Am | E | Am | Am
+m: -/4 a4/2 | c5/4 d5/2 | e5/3 f5/1 e5/2 | d5/4 b4/2 | g4/3 a4/1 b4/2 | c5/4 a4/2 | a4/3 g#4/1 a4/2 | b4/4 g#4/2 | e4/4 a4/2 | c5/4 d5/2 | e5/3 f5/1 e5/2 | d5/4 b4/2 | g4/3 a4/1 b4/2 | c5/3 b4/1 a4/2 | g#4/3 f#4/1 g#4/2 | a4/6 | a4/6 | g5/6 | g5/3 f#5/1 e5/2 | d5/4 b4/2 | g4/3 a4/1 b4/2 | c5/4 a4/2 | a4/3 g#4/1 a4/2 | b4/4 g#4/2 | e4/6 | g5/6 | g5/3 f#5/1 e5/2 | d5/4 b4/2 | g4/3 a4/1 b4/2 | c5/3 b4/1 a4/2 | g#4/3 f#4/1 g#4/2 | a4/6 | a4/6
+= Canon in D | Pachelbel | Easy | 4 | 66 | slow | The original eight-note bass line, then the same line moving in quarters and eighths.
+c: D A | Bm F#m | G D | G A | D A | Bm F#m | G D | G A | D A | Bm F#m | G D | G A | D
+m: f#5/4 e5 | d5 c#5 | b4 a4 | b4 c#5 | d5 c#5 | b4 a4 | g4 f#4 | g4 e4 | f#5 e5 | d5 c#5 | b4 a4 | b4 c#5 | d5/8
+b: d2/4 a1 | b1 f#1 | g1 d1 | g1 a1 | d2/2 f#2 a1 c#2 | b1 d2 f#1 a1 | g1 b1 d1 f#1 | g1 b1 a1 c#2 | d2/1 a2 f#2 d2 a1 c#2 e2 a1 | b1 d2 f#2 b1 f#1 a1 c#2 f#1 | g1 b1 d2 g1 d1 f#1 a1 d1 | g1 b1 d2 b1 a1 b1 c#2 a1 | d2/8
+= Drunken Sailor | Traditional | Medium | 4 | 120 | rock | Driving eighth notes on two chords.
+c: Dm | Dm | C | C | Dm | Dm | C | Dm | Dm | Dm | C | C | Dm | Dm | C | Dm
+m: a4/2 a4/1 a4 a4/2 a4/1 a4 | a4/2 d4 f4 a4 | g4/2 g4/1 g4 g4/2 g4/1 g4 | g4/2 c4 e4 g4 | a4/2 a4/1 a4 a4/2 a4/1 a4 | a4/2 b4 c5 d5 | c5 a4 g4 e4 | d4/4 d4 | a4/3 a4/1 a4/4 | a4/2 d4 f4 a4 | g4/3 g4/1 g4/4 | g4/2 c4 e4 g4 | a4/3 a4/1 a4/4 | a4/2 b4 c5 d5 | c5 a4 g4 e4 | d4/4 d4
+= Minuet in G | Petzold | Medium | 3 | 112 | waltz | The tune from Anna Magdalena Bach’s notebook over a bass line in three.
+c: G | G | C | G | Am | G | D | D | G | G | C | G | Am | G | D | G
+m: d5/2 g4/1 a4 b4 c5 | d5/2 g4 g4 | e5 c5/1 d5 e5 f#5 | g5/2 g4 g4 | c5 d5/1 c5 b4 a4 | b4/2 c5/1 b4 a4 g4 | f#4/2 g4/1 a4 b4 g4 | a4/6 | d5/2 g4/1 a4 b4 c5 | d5/2 g4 g4 | e5 c5/1 d5 e5 f#5 | g5/2 g4 g4 | c5 d5/1 c5 b4 a4 | b4/2 c5/1 b4 a4 g4 | a4/2 b4/1 a4 g4 f#4 | g4/6
+= Hava Nagila | Traditional | Medium | 4 | 116 | rock | Eighth notes under a Phrygian dominant tune: an E major chord with F natural above it.
+c: E | E | Am | E | E | E | Am | E
+m: e4/2 e4/3 g#4/1 f4 e4 | g#4/2 g#4/3 b4/1 a4 g#4 | a4/2 a4/3 c5/1 b4 a4 | g#4/2 f4/1 e4 e4/4 | e4/2 e4/3 g#4/1 f4 e4 | g#4/2 g#4/3 b4/1 a4 g#4 | a4/2 a4/3 c5/1 b4 a4 | g#4/2 f4/1 e4 e4/4
+= Korobeiniki | Russian folk song | Medium | 4 | 138 | octave | The tune many people know from Tetris, with a bouncing octave bass.
+c: E | Am | E | Am | Dm | C | E | Am | Am | E | Am | E | Am | E | Am | E | E | Am | E | Am | Dm | C | E | Am
+m: e5/2 b4/1 c5 d5/2 c5/1 b4 | a4/2 a4/1 c5 e5/2 d5/1 c5 | b4/3 c5/1 d5/2 e5 | c5 a4 a4/4 | -/1 d5/2 f5/1 a5/2 g5/1 f5 | e5/3 c5/1 e5/2 d5/1 c5 | b4/2 b4/1 c5 d5/2 e5 | c5 a4 a4/4 | e5/4 c5 | d5 b4 | c5 a4 | g#4 b4 | e5 c5 | d5 b4 | c5/2 e5 a5/4 | g#5/8 | e5/2 b4/1 c5 d5/2 c5/1 b4 | a4/2 a4/1 c5 e5/2 d5/1 c5 | b4/3 c5/1 d5/2 e5 | c5 a4 a4/4 | -/1 d5/2 f5/1 a5/2 g5/1 f5 | e5/3 c5/1 e5/2 d5/1 c5 | b4/2 b4/1 c5 d5/2 e5 | c5 a4 a4/4
+= Carol of the Bells | M. Leontovych | Medium | 3 | 160 | waltz | A line that steps down under a repeating bell figure.
+c: Gm | Gm | Eb | D7 | Gm | Gm | Eb | D7 | Gm | Gm | Eb | D7 | Gm | Gm | Eb | D7 | Gm
+m: bb4/2 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | bb4 a4/1 bb4 g4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | d5 c5/1 d5 bb4/2 | g4/6
+b: g1/6 | f1 | eb1 | d1 | g1 | f1 | eb1 | d1 | g1/2 bb1 d2 | f1 g1 bb1 | eb1 g1 bb1 | d1 f#1 a1 | g1/1 g2 d2 g2 bb1 d2 | f1 f2 d2 f2 bb1 d2 | eb1 eb2 bb1 eb2 g1 bb1 | d1 d2 a1 d2 f#1 a1 | g1/6
+= The Entertainer | Scott Joplin | Medium | 4 | 144 | walk | Ragtime over a walking line.
+c: C | C C7 | F | C G7 | C | C C7 | F | D7 | G7 | C C7 | F | C G7 | C | C | F | C G7 | C
+m: -/6 d4/1 d#4 | e4/1 c5/2 e4/1 c5/2 e4/1 c5 | c5/5 c5/1 d5 d#5 | e5 c5 d5 e5/2 b4/1 d5/2 | c5/6 d4/1 d#4 | e4 c5/2 e4/1 c5/2 e4/1 c5 | c5/6 a4/1 g4 | f#4 a4 c5 e5/2 d5/1 c5 a4 | d5/6 d4/1 d#4 | e4 c5/2 e4/1 c5/2 e4/1 c5 | c5/5 c5/1 d5 d#5 | e5 c5 d5 e5/2 b4/1 d5/2 | c5/6 c5/1 d5 | e5 c5 d5 e5/2 c5/1 d5 c5 | e5 c5 d5 e5/2 c5/1 d5 c5 | e5 c5 d5 e5/2 b4/1 d5/2 | c5/8
+= In the Hall of the Mountain King | Grieg | Hard | 4 | 112 | rock | The bass has the tune. Start slowly, then speed it up as Grieg does.
+c: Bm | Bm | Bm | D | Bm | Bm | Bm | D | F# | F# | F# | F# | Bm | Bm | Bm | Bm
+b: b1/1 c#2 d2 e2 f#2 d2 f#2/2 | f2/1 c#2 f2/2 e2/1 c2 e2/2 | b1/1 c#2 d2 e2 f#2 d2 f#2 b2 | a2 f#2 d2 f#2 a2/4 | b1/1 c#2 d2 e2 f#2 d2 f#2/2 | f2/1 c#2 f2/2 e2/1 c2 e2/2 | b1/1 c#2 d2 e2 f#2 d2 f#2 b2 | a2 f#2 d2 f#2 a2/4 | f#2/1 g#2 a#2 b2 c#3 a#2 c#3/2 | d3/1 a#2 d3/2 c#3/1 a#2 c#3/2 | f#2/1 g#2 a#2 b2 c#3 a#2 c#3/2 | d3/1 a#2 d3/2 c#3/4 | b1/1 c#2 d2 e2 f#2 d2 f#2/2 | f2/1 c#2 f2/2 e2/1 c2 e2/2 | b1/1 c#2 d2 e2 f#2 d2 f#2 b2 | b1/8

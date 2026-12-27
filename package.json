@@ -1,0 +1,9 @@
+{
+  "name": "bass-practice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "uv run --project transcriber python transcriber/server.py",
+    "test": "node --test test/*.test.js"
+  }
+}

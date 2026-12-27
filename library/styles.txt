@@ -1,0 +1,47 @@
+# name | level | bpm | feel | about.  c: chords.  p: patterns in sixteenths, used in turn. R root, numbers are scale steps, t the chord's third, x a dead note, < a half step below the next root.
+= 12-bar blues in A | Easy | 108 | walk | The form behind thousands of blues and rock songs. The last bar brings it home.
+swing
+c: A7 | D7 | A7 | A7 | D7 | D7 | A7 | A7 | E7 | D7 | A7 | E7 | A7
+p: R/4 3 5 6 ; R/4 5 6 <
+= Rock eighths in E | Starter | 124 | rock | Even eighth notes. Aim for the same volume on every one.
+c: E5 | E5 | G5 | A5 | E5 | E5 | C5 | D5 | E5 | E5 | G5 | A5 | C5 | D5 | E5 | E5
+p: R/2 R R R R R R R ; R/2 R R R R R R <
+= Classic soul in C | Medium | 112 | soul | A busy melodic line built from chord notes and passing notes.
+c: C | Am | F | G | C | Am | F | G | Dm | G | C | Am | Dm | G | C | C
+p: R/6 R/2 3/2 5 6 5 ; R/4 R/2 5 -/2 8 6 5 
+= One-chord funk in E | Hard | 98 | funk | Sixteenths with dead notes. Everything hangs on beat one.
+c: E7 | E7 | E7 | E7 | E7 | E7 | E7 | E7 | A7 | A7 | E7 | E7 | E7 | E7 | E7 | E7
+p: R/3 x/1 -/1 R/1 x/1 b7/1 8/2 x/1 b7/1 5/1 4/1 b3/1 3/1 ; R/2 -/2 x/1 R/1 b7/1 8/1 -/2 x/1 8/1 b7/2 5/1 x/1
+= Disco octaves in A minor | Medium | 118 | disco | Low and high root in turn. Keep both notes short and equal.
+c: Am | Am | F | G | Am | Am | F | G | Dm | Dm | Am | Am | F | G | Am | Am
+p: R/2 8 R 8 R 8 R 8 ; R/2 8 R 8 R 8 5 <
+= Roots reggae in G minor | Easy | 76 | reggae | Leave the first beat empty. The rests are the groove.
+c: Gm | Cm | Gm | Cm | Gm | Cm | Gm | Cm | Eb | F | Eb | F | Gm | Cm | Gm | Gm
+p: -/4 R/2 R/2 5/4 8/2 5/2 ; -/4 R/4 3/2 4/2 5/4
+= Bossa nova in D minor | Medium | 126 | bossa | Root and fifth with a push into beat three.
+c: Dm7 | Dm7 | Em7b5 | A7 | Dm7 | Dm7 | Gm7 | C7 | F | Bb | Em7b5 | A7 | Dm7 | A7 | Dm7 | Dm7
+p: R/6 5/2 5/6 R/2 ; R/6 5/2 5/6 </2
+= Walking jazz in F | Hard | 132 | walk | Two-five-one changes. A half step leads into nearly every chord.
+swing
+c: Gm7 | C7 | F | D7 | Gm7 | C7 | F | F7 | Bb | Bbm7 | Am7 | D7 | Gm7 | C7 | F D7 | F
+p: R/4 t 5 < ; R/4 5 t <
+= Metal gallop in E minor | Hard | 138 | metal | One long, two short. Start with your plucking hand at half speed.
+c: Em | Em | C | D | Em | Em | C | D | Am | Am | Em | Em | C | D | Em | Em
+p: R/2 R/1 R R/2 R/1 R R/2 R/1 R R/2 R/1 R ; R/2 R/1 R R/2 R/1 R R/2 R/1 R 5/2 b7/2
+= Low B rock in B minor | Easy | 92 | rock | Made for the fifth string. Mute the others while the low B rings.
+low
+c: Bm | Bm | G | A | Bm | Bm | G | A | Em | Em | Bm | Bm | G | A | Bm | Bm
+p: R/6 R/2 R/4 5/2 < ; R/4 R/2 R/2 -/2 R/2 b7/2 <
+= Pop ballad in G | Starter | 72 | slow | Four chords and long notes. Hold each one for its full length.
+c: G | D | Em | C | G | D | Em | C | Am | D | G | Em | Am | D | G | G
+p: R/12 R/4 ; R/8 5/4 <
+= Punk in A | Easy | 172 | rock | Fast eighths. Stay loose.
+c: A5 | A5 | D5 | E5 | A5 | A5 | D5 | E5 | F#m | D5 | A5 | E5 | F#m | D5 | E5 | A5
+p: R/2 R R R R R R R
+= New Orleans groove in F | Medium | 104 | funk | A three-plus-three-plus-two accent under a straight beat.
+c: F7 | F7 | Bb7 | F7 | F7 | F7 | C7 | F7 | Bb7 | Bb7 | F7 | F7 | C7 | Bb7 | F7 | F7
+p: R/6 3/2 -/2 5/2 6/4 ; R/6 8/2 -/2 b7/2 5/2 <
+= Slow blues shuffle in E | Medium | 74 | shuffle | Long-short eighths over twelve bars.
+swing
+c: E7 | A7 | E7 | E7 | A7 | A7 | E7 | E7 | B7 | A7 | E7 | B7 | E7
+p: R/2 R 3 3 5 5 6 5 ; R/2 R 3 3 5 6 b7 <
