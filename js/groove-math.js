@@ -27,6 +27,12 @@ export function offsetFrom(beats, time, division, swung) {
   return aims.map(a => from - a * beat.len).reduce((a, b) => Math.abs(b) < Math.abs(a) ? b : a) * 1000;
 }
 
+// How a finished take did against a rhythm lesson's settings: done, steady but slow, or nothing to count.
+export function takeResult(set, take) {
+  if (take.pattern !== set.pattern || take.division !== set.division || take.hits < 16 || take.spread > 30) return '';
+  return take.bpm >= set.bpm ? 'done' : 'slow';
+}
+
 // What you say out loud while you play each step.
 export function counts({ beats, steps }) {
   const per = steps / beats, words = { 1: [''], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'] }[per];

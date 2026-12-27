@@ -127,7 +127,7 @@
     <div id="practice">
       <div class="prompt" aria-live="polite"><h1 id="prompt"></h1><p id="prompt-sub"></p></div>
       <div id="shape-more"><div id="shape-ruler"></div><p id="shape-about"></p></div>
-      <div class="row"><button id="drill-start" class="main">Start</button><button id="shape-hear">Hear it</button><button id="show-me" hidden>Show me</button></div>
+      <div class="row act"><button id="drill-start" class="main">Start</button><button id="shape-hear">Hear it</button><button id="show-me" hidden>Show me</button></div>
     </div>
     <div id="learn" hidden>
       <ul id="lesson-list" class="lessons" aria-label="Lessons"></ul>
@@ -137,8 +137,10 @@
         <p id="lesson-text"></p>
         <div id="lesson-ruler"></div>
         <table id="lesson-table"></table>
-        <div id="lesson-do"><h2 id="lesson-task" aria-live="polite"></h2><p id="lesson-said" role="status"></p><div id="lesson-choices" class="row"></div></div>
-        <div class="row"><button id="lesson-next">Next step</button><button id="lesson-hear">Hear it</button><button id="lesson-help">Show me</button><button id="lesson-back" class="quiet">Back</button></div>
+        <div class="act">
+          <div id="lesson-do"><h2 id="lesson-task" aria-live="polite"></h2><p id="lesson-said" role="status"></p><div id="lesson-choices" class="row"></div></div>
+          <div class="row"><button id="lesson-next">Next step</button><button id="lesson-hear">Hear it</button><button id="lesson-help">Show me</button><button id="lesson-back" class="quiet">Back</button></div>
+        </div>
       </article>
     </div>
   </section>

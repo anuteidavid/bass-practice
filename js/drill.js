@@ -1,5 +1,5 @@
 import { on, input } from './audio.js';
-import { mark, onTap, visibleFrets } from './neck.js';
+import { mark, onTap, visibleFrets, lead } from './neck.js';
 import { data, save } from './store.js';
 import * as learn from './learn.js';
 import { ruler } from './ruler.js';
@@ -115,6 +115,7 @@ const set = (k, v) => { data.neck[k] = v; save(); run = find = null; refresh(); 
 export const toggle = () => {
   if (learning()) return learn.toggle();
   if (drilling()) return stop();
+  setTimeout(() => lead($('prompt'))); // what to play may be below the screen
   if (data.neck.mode === 'find') { find = { times: [], helped: 0, target: null }; nextFind(); }
   else { run = { notes: runThrough(boxNotes(), pitchClass(data.neck.root)), at: 0, laps: 0, wrong: '' }; render(); }
 };

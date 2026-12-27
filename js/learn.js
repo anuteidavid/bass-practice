@@ -1,10 +1,11 @@
 // The theory lessons: a list, one step at a time, and a check on what you play.
 import { on, input, playNote } from './audio.js';
-import { mark, onTap, ring } from './neck.js';
+import { mark, onTap, ring, lead } from './neck.js';
 import { data, save } from './store.js';
 import { spell, noteName, pitchClass } from './theory.js';
 import { ruler } from './ruler.js';
 import { NECK, RHYTHM, ALL } from './lessons.js';
+import { takeResult } from './groove-math.js';
 
 const $ = id => document.getElementById(id);
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -46,16 +47,22 @@ export function hear(notes, gap = 420) {
 }
 
 // ---- The open lesson
-let visible = false, step = 0, at = 0, solved = false, helped = false, message = '', quiz = null;
+let visible = false, step = 0, at = 0, solved = false, helped = false, message = '', wrong = false, quiz = null;
+const played = {}; // steps solved since the page opened, by lesson. A lesson is done once all of its tasks are.
 const lesson = () => NECK.find(l => l.id === data.lessons.at) || NECK.find(l => !done(l.id)) || NECK[0];
 const now = () => lesson().steps[step];
+const isTask = s => !!(s.play || s.find || s.ear);
+const solve = () => { solved = true; (played[lesson().id] ??= new Set()).add(step); };
+const unplayed = l => l.steps.flatMap((s, i) => isTask(s) && !played[l.id]?.has(i) ? [i] : []);
 export const active = () => visible;
-export function open(id) { data.lessons.at = id; save(); step = 0; begin(); }
+// Start reading at the title, which may be behind the neck or above the list you pressed.
+const arrive = stay => { if (!visible) return; const t = $('lesson-title'); t.focus({ preventScroll: true }); stay ? t.scrollIntoView({ block: 'nearest' }) : lead(t); };
+export function open(id) { data.lessons.at = id; save(); step = 0; begin(); arrive(true); }
 function begin() {
   hush();
-  at = 0; helped = false; message = ''; quiz = null;
+  at = 0; helped = false; message = ''; wrong = false; quiz = null;
   const s = now();
-  solved = !s.play && !s.find && !s.ear;
+  solved = !isTask(s);
   if (s.ear) ask();
   render();
 }
@@ -66,10 +73,10 @@ function ask() {
 }
 function guess(i) {
   const [name, sound] = now().ear[quiz.pick];
-  if (i !== quiz.pick) { message = 'Not that one. Listen again.'; render(); hear(sound); return; }
-  quiz.right++;
+  if (i !== quiz.pick) { message = 'Not that one. Listen again.'; wrong = true; render(); hear(sound); return; }
+  quiz.right++; wrong = false;
   message = quiz.right >= 4 ? `${name}. That’s four right.` : `Yes, ${/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name}. Here’s another.`;
-  if (quiz.right >= 4) solved = true;
+  if (quiz.right >= 4) solve();
   ask(); render();
   if (!solved) timers.push(setTimeout(() => hear(now().ear[quiz.pick][1]), 900));
 }
@@ -78,48 +85,49 @@ function answer(midi) {
   const s = now(), name = n => noteName(midi, n.label.includes('♯') ? true : n.label.includes('♭') ? false : undefined);
   if (s.play) {
     const want = s.play[at];
-    if (midi === want.midi) { message = ''; if (++at === s.play.length) { solved = true; message = 'That’s it.'; } }
-    else if (midi !== s.play[at - 1]?.midi) message = `That was ${name(want)}. Play ${want.label}.`;
+    if (midi === want.midi) { message = ''; wrong = false; if (++at === s.play.length) { solve(); message = 'That’s it.'; } }
+    else if (midi !== s.play[at - 1]?.midi) { message = `That was ${name(want)}. Play ${want.label}.`; wrong = true; }
   } else if (s.find) {
-    if (midi === s.find.midi) { solved = true; message = `Yes, ${s.find.label}.`; }
-    else if ((midi - s.find.midi) % 12 === 0) message = 'Right note, but in another octave.';
-    else message = `That was ${name(s.find)}. Try again.`;
+    if (midi === s.find.midi) { solve(); message = `Yes, ${s.find.label}.`; }
+    else if ((midi - s.find.midi) % 12 === 0) { message = 'Right note, but in another octave.'; wrong = false; }
+    else { message = `That was ${name(s.find)}. Try again.`; wrong = true; }
   }
   render();
 }
 function next() {
-  if (step < lesson().steps.length - 1) { step++; begin(); $('lesson-title').focus({ preventScroll: true }); return; }
+  if (step < lesson().steps.length - 1) { step++; begin(); arrive(); return; }
   const l = lesson();
-  finish(l.id);
+  if (!unplayed(l).length) finish(l.id);
   const after = NECK[NECK.indexOf(l) + 1];
-  if (after) open(after.id); else { step = 0; begin(); }
+  if (after) open(after.id); else { step = 0; begin(); arrive(); }
 }
 const sound = s => s.hear || s.play?.map(n => n.midi) || (s.ladder && spell(s.ladder[0], s.ladder[1].split(' ')).map(t => 36 + (t.pc - pitchClass(s.ladder[0]) + 12) % 12));
 
 function render() {
   if (!visible) return;
-  const l = lesson(), s = now(), last = step === l.steps.length - 1;
+  const l = lesson(), s = now(), last = step === l.steps.length - 1, left = unplayed(l), ready = !left.includes(step);
+  const earlier = last && !done(l.id) ? left.filter(i => i !== step).map(i => i + 1) : [];
   list($('lesson-list'), NECK, l.id, open, true);
   $('lesson-title').textContent = l.title;
-  $('lesson-count').textContent = `Step ${step + 1} of ${l.steps.length}`;
+  $('lesson-count').textContent = `Step ${step + 1} of ${l.steps.length}${earlier.length ? `. Still to play: step${earlier.length > 1 ? 's' : ''} ${earlier.join(', ')}` : ''}`;
   $('lesson-text').textContent = s.text;
   $('lesson-ruler').hidden = !s.ladder;
   if (s.ladder) ruler($('lesson-ruler'), s.ladder[0], s.ladder[1].split(' '));
   $('lesson-table').hidden = !s.table;
   if (s.table) $('lesson-table').replaceChildren(make('tbody', {}, ...s.table.map(r => make('tr', {}, ...r.map(c => make('td', { textContent: c }))))));
-  const how = input.live ? 'Play it on your bass.' : 'Press it on the neck, or turn on Listen and play it.';
-  $('lesson-task').textContent = s.ask || (s.play ? solved ? `You played ${s.play.map(n => n.label).join(' ')}` : `Play ${s.play[at].label}${at ? '' : ` first. ${how}`}` : s.ear ? 'What do you hear?' : '');
+  const how = input.live ? 'Play it on your bass.' : 'Press it on the neck, or turn on Listen.';
+  $('lesson-task').textContent = s.ask || (s.play ? solved ? `You played ${s.play.map(n => n.label).join(' ')}` : `Play ${s.play[at].label}${at ? '' : ' first'}` : s.ear ? 'What do you hear?' : '');
   $('lesson-task').hidden = !$('lesson-task').textContent;
-  $('lesson-said').textContent = message || (s.find && !solved ? how : '');
-  $('lesson-said').className = solved ? 'right' : '';
+  $('lesson-said').textContent = message || ((s.find || s.play && !at) && !solved ? how : '');
+  $('lesson-said').className = solved ? 'right' : wrong ? 'wrong' : '';
   $('lesson-choices').hidden = !s.ear;
   if (s.ear) $('lesson-choices').replaceChildren(...s.ear.map(([name], i) => make('button', { textContent: name, onclick: () => guess(i), disabled: solved })));
   $('lesson-hear').hidden = !s.ear && !sound(s);
   $('lesson-hear').textContent = s.ear ? 'Play the sound' : 'Hear it';
   $('lesson-help').hidden = !s.find || solved || helped;
   $('lesson-back').disabled = step === 0;
-  $('lesson-next').textContent = last ? 'Finish lesson' : 'Next step';
-  $('lesson-next').className = solved ? 'main' : '';
+  $('lesson-next').textContent = last ? left.length && !done(l.id) ? 'Skip lesson' : 'Finish lesson' : ready ? 'Next step' : 'Skip step';
+  $('lesson-next').className = ready && !earlier.length ? 'main' : '';
   const marks = (s.show || []).map(n => ({ ...n }));
   if (s.play) marks.splice(0, marks.length, ...s.play.map((n, i) => ({ ...n, kind: solved ? n.kind : i === at ? 'next' : 'dim' })).filter((n, i, all) => all.findIndex(m => m.midi === n.midi && m.string === n.string && m.kind === 'next') < 0 || n.kind === 'next'));
   if (s.find && (solved || helped)) marks.push({ ...s.find, kind: 'next' });
@@ -154,19 +162,21 @@ export function drawRhythm() {
   $('rhythm-title').textContent = rhythm.title;
   $('rhythm-text').textContent = rhythm.text;
   $('rhythm-done').textContent = done(rhythm.id) ? (RHYTHM.at(-1) === rhythm ? 'Close lesson' : 'Next lesson') : 'Mark as done';
-  $('rhythm-goal').textContent = done(rhythm.id) ? 'Done. Play it again any time.' : input.live ? 'Play at least 16 notes, then stop. If they vary by 30 ms or less, the lesson is done.' : 'With Listen on, the app checks this for you.';
+  $('rhythm-goal').textContent = done(rhythm.id) ? 'Done. Play it again any time.' : input.live ? `Play at least 16 notes at ${rhythm.set.bpm} BPM or faster, then stop. If they vary by 30 ms or less, the lesson is done.` : 'With Listen on, the app checks this for you.';
 }
-// A finished take counts when it was steady.
+// A finished take counts when it was steady, at the lesson's tempo or faster.
 export function rhythmTake(take) {
   const s = rhythm?.set;
-  if (s && take.pattern === s.pattern && take.division === s.division && take.hits >= 16 && take.spread <= 30) finish(rhythm.id);
+  const result = s && takeResult(s, take);
+  if (result === 'done') finish(rhythm.id);
   drawRhythm();
+  if (result === 'slow' && !done(rhythm.id)) $('rhythm-goal').textContent = `Steady, but at ${take.bpm} BPM. Play it at ${s.bpm} BPM or faster to finish the lesson.`;
 }
 
 export function init(setGroove) {
   startRhythm = setGroove;
   $('lesson-next').onclick = next;
-  $('lesson-back').onclick = () => { if (step) { step--; begin(); } };
+  $('lesson-back').onclick = () => { if (step) { step--; begin(); arrive(); } };
   $('lesson-hear').onclick = toggle;
   $('lesson-help').onclick = () => { helped = true; render(); };
   $('rhythm-close').onclick = () => { rhythm = null; drawRhythm(); };

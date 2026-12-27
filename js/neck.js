@@ -151,6 +151,8 @@ function bring(fret) {
   if (x < box.scrollLeft + 40 || x > box.scrollLeft + box.clientWidth - 40) box.scrollTo({ left: x - box.clientWidth / 2, behavior: still.matches ? 'auto' : 'smooth' });
 }
 export const visibleFrets = () => frets;
+// Bring a title out from behind the neck. On a phone it goes right under it, which leaves the most room above the floating buttons.
+export const lead = el => el.scrollIntoView({ block: matchMedia('(max-width: 860px)').matches ? 'start' : 'nearest' });
 
 let fade;
 function show(midi, forMs) {

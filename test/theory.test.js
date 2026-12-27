@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spell, box, runThrough, SHAPES, STRINGS, ROOTS, pitchClass, properRoot, stepsOf, noteName } from '../js/theory.js';
-import { offsetFrom } from '../js/groove-math.js';
+import { offsetFrom, takeResult } from '../js/groove-math.js';
 
 const degrees = s => SHAPES.find(x => x.name === s).degrees;
 const names = (r, s) => spell(properRoot(r, degrees(s)), degrees(s)).map(t => t.name).join(' ');
@@ -52,4 +52,11 @@ test('timing is measured against the notes being played, swung ones included', (
   assert.equal(at(1 + 1 / 3 - 0.01, 3, false), -10);
   assert.equal(at(2.27, 4, false), 20);
   assert.equal(at(0.98, 1, false), -20);
+});
+test('a rhythm lesson is done at its own tempo or faster, not slower', () => {
+  const set = { pattern: 'Rock', division: 2, bpm: 80 }, take = { pattern: 'Rock', division: 2, bpm: 80, hits: 16, spread: 30 };
+  assert.equal(takeResult(set, take), 'done');
+  assert.equal(takeResult(set, { ...take, bpm: 110 }), 'done');
+  assert.equal(takeResult(set, { ...take, bpm: 79 }), 'slow');
+  for (const off of [{ pattern: 'Funk' }, { division: 1 }, { hits: 15 }, { spread: 31 }]) assert.equal(takeResult(set, { ...take, ...off }), '');
 });
