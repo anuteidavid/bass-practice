@@ -185,7 +185,7 @@ function drawNeck(now) {
       const same = tl.notes.slice(nextNote, nextNote + 6).filter(n => n.tick === first.tick), on = first.time <= now + 0.02;
       const then = tl.notes.find((n, i) => i > nextNote && n.tick > first.tick);
       if (then && !same.some(s => s.string === then.string && s.fret === then.fret)) list.push({ ...then, label: label(then), kind: 'dim' });
-      list.push(...same.map(n => ({ ...n, label: label(n), kind: on && playing() ? 'now' : 'root' })));
+      list.push(...same.map(n => ({ ...n, label: label(n), kind: on && playing() ? 'next' : 'root' })));
     }
     key = list.map(m => `${m.string}.${m.fret}.${m.kind}`).join();
   }
@@ -219,15 +219,15 @@ function draw(now = position()) {
   const c = canvas.getContext('2d'), l = drag ? { a: Math.min(...drag), b: Math.max(...drag) } : loop();
   c.setTransform(r, 0, 0, r, 0, 0);
   c.clearRect(0, 0, w, h);
-  if (l) { c.fillStyle = color('--wood-line'); c.fillRect(l.a / d * w, 0, (l.b - l.a) / d * w, h); }
+  if (l) { c.fillStyle = color('--sound'); c.fillRect(l.a / d * w, 0, (l.b - l.a) / d * w, h); }
   if (tl && song.sync && tl.bars.length < w / 5) { c.fillStyle = color('--wood-line'); for (const t of song.sync) c.fillRect(t / d * w, 0, 1, h); }
-  const plain = color('--wood-dim'), inside = color('--pearl');
+  const plain = color('--wood-dim'), dark = color('--on-sound');
   if (song.peaks) for (let x = 0; x < w; x += 3) {
     const p = song.peaks[Math.floor(x / w * song.peaks.length)], t = x / w * d;
-    c.fillStyle = l && t >= l.a && t <= l.b ? inside : plain;
+    c.fillStyle = l && t >= l.a && t <= l.b ? dark : plain;
     c.fillRect(x, h / 2 - p * h * 0.46, 2, Math.max(1, p * h * 0.92));
   }
-  c.fillStyle = color('--sound');
+  c.fillStyle = color('--pearl');
   c.fillRect(now / d * w - 1, 0, 3, h);
 }
 
@@ -617,43 +617,27 @@ async function openStock(t) {
     await saveFile(`${made.id}/tab`, tab); await saveSong(made); await open(made.id);
   } catch (e) { $('list-note').textContent = e.message; }
 }
-// What stands in for the tab library while it loads, or when it can't.
-function shelfState(title, note, retry, action = 'Try again') {
-  $('shelf-state').hidden = !title;
-  if (!title) return;
-  $('stock').hidden = true;
-  $('shelf-title').textContent = title; $('shelf-note').textContent = note; $('shelf-retry').hidden = !retry; $('shelf-retry').textContent = action;
-}
-// Some browsers never answer when storage is blocked, so don't wait for them forever.
-const savedSongs = () => Promise.race([allSongs(), new Promise((_, no) => setTimeout(no, 3000))]);
-async function drawStock(songs, trouble = '') {
-  songs ??= await savedSongs().catch(() => []);
+async function drawStock(songs) {
+  songs ??= await allSongs().catch(() => []);
   let all;
-  try { all = await stock(); } catch {
-    shelfState('The tab library didn’t load.', 'Check your connection, then try again. Your own songs still work, and you can add a recording or a tab with Add a file.', true);
-    return;
-  }
+  try { all = await stock(); } catch (e) { $('list-note').textContent = e.message; return; }
   const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), words = plain($('song-search').value).split(/[^a-z0-9#]+/).filter(Boolean);
   const mine = new Set(songs.map(s => s.stock)), kind = $('kinds').querySelector('[aria-pressed=true]').value;
   // A search looks through everything; without one, the chosen shelf is shown.
   const found = all.filter(t => words.length ? !mine.has(t.id) && words.every(w => plain(`${t.title} ${t.artist} ${t.kind} ${t.level} ${t.about}`).includes(w)) : t.kind === kind);
   $('kinds').hidden = words.length > 0;
   $('stock').hidden = !found.length;
-  if (found.length) shelfState('');
-  else if (words.length) shelfState($('library').children.length ? 'No other tabs match' : 'No tabs match', `Nothing in the library fits “${$('song-search').value.trim()}”. Try part of the title, the composer, or a style such as blues.`, true, 'Clear search');
-  else shelfState('No tabs in the library', 'Use Add a file for your own recording or tab.');
-  if (!LOCAL) $('list-note').textContent = words.length && !found.length && !$('library').children.length ? 'Not in the library. If you have a tab for it, use Add a file.' : trouble;
+  if (!LOCAL) $('list-note').textContent = words.length && !found.length && $('mine').hidden ? 'Not in the library. If you have a tab for it, use Add a file.' : '';
   $('stock-list').replaceChildren(...found.map(t => row({ title: t.title, artist: t.about }, { has: `${t.level}, ${t.bpm} BPM`, plain: true, label: 'Open tab', action: () => openStock(t) })));
 }
 async function drawList() {
-  let songs = [], trouble = '';
-  try { songs = await savedSongs(); } catch { $('list-note').textContent = trouble = 'This browser won’t save songs here. Private windows often block it.'; }
+  let songs = [];
+  try { songs = await allSongs(); } catch { $('list-note').textContent = 'This browser won’t save songs here. Private windows often block it.'; }
   const words = $('song-search').value.toLowerCase().split(/\s+/).filter(Boolean);
   const found = songs.filter(s => words.every(w => `${s.title} ${s.artist} ${s.album}`.toLowerCase().includes(w)));
   $('library').replaceChildren(...found.map(s => row(s, { has: job?.song === s.id ? 'Writing the tab' : s.audio && s.tab ? 'Ready' : s.audio ? 'No tab yet' : s.tab ? 'Tab' : 'No tab yet', label: 'Open', action: () => open(s.id) })));
-  $('mine-note').hidden = found.length > 0;
-  $('mine-note').textContent = songs.length ? 'None of your songs match.' : 'Nothing here yet. Open a tab from the library and it stays here with your loops and speed, or use Add a file for your own recording or tab.';
-  await drawStock(songs, trouble);
+  $('mine').hidden = !found.length;
+  await drawStock(songs);
 }
 function search() {
   drawList();
@@ -715,9 +699,6 @@ export function init() {
     for (const o of $('kinds').children) o.setAttribute('aria-pressed', o === b);
     drawStock();
   };
-  $('shelf-retry').onclick = () => {
-    if ($('song-search').value) { $('song-search').value = ''; search(); return $('song-search').focus(); }
-    $('shelf-title').textContent = 'Loading the tab library…'; $('shelf-retry').hidden = true; drawList(); };
   $('song-back').onclick = back;
   $('song-play').onclick = toggle;
   $('speed').oninput = e => { song.speed = e.target.value / 100; laps = 0; apply(); keep(); render(); };

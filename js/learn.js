@@ -46,14 +46,14 @@ export function hear(notes, gap = 420) {
 }
 
 // ---- The open lesson
-let visible = false, step = 0, at = 0, solved = false, helped = false, message = '', wrong = false, quiz = null;
+let visible = false, step = 0, at = 0, solved = false, helped = false, message = '', quiz = null;
 const lesson = () => NECK.find(l => l.id === data.lessons.at) || NECK.find(l => !done(l.id)) || NECK[0];
 const now = () => lesson().steps[step];
 export const active = () => visible;
 export function open(id) { data.lessons.at = id; save(); step = 0; begin(); }
 function begin() {
   hush();
-  at = 0; helped = wrong = false; message = ''; quiz = null;
+  at = 0; helped = false; message = ''; quiz = null;
   const s = now();
   solved = !s.play && !s.find && !s.ear;
   if (s.ear) ask();
@@ -66,8 +66,8 @@ function ask() {
 }
 function guess(i) {
   const [name, sound] = now().ear[quiz.pick];
-  if (i !== quiz.pick) { message = 'Not that one. Listen again.'; wrong = true; render(); hear(sound); return; }
-  quiz.right++; wrong = false;
+  if (i !== quiz.pick) { message = 'Not that one. Listen again.'; render(); hear(sound); return; }
+  quiz.right++;
   message = quiz.right >= 4 ? `${name}. That’s four right.` : `Yes, ${/^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name}. Here’s another.`;
   if (quiz.right >= 4) solved = true;
   ask(); render();
@@ -75,15 +75,15 @@ function guess(i) {
 }
 function answer(midi) {
   if (!visible || solved) return;
-  wrong = false;
   const s = now(), name = n => noteName(midi, n.label.includes('♯') ? true : n.label.includes('♭') ? false : undefined);
   if (s.play) {
     const want = s.play[at];
     if (midi === want.midi) { message = ''; if (++at === s.play.length) { solved = true; message = 'That’s it.'; } }
-    else if (midi !== s.play[at - 1]?.midi) { wrong = true; message = `That was ${name(want)}. Play ${want.label}.`; }
+    else if (midi !== s.play[at - 1]?.midi) message = `That was ${name(want)}. Play ${want.label}.`;
   } else if (s.find) {
     if (midi === s.find.midi) { solved = true; message = `Yes, ${s.find.label}.`; }
-    else { wrong = true; message = (midi - s.find.midi) % 12 === 0 ? 'Right note, but in another octave.' : `That was ${name(s.find)}. Try again.`; }
+    else if ((midi - s.find.midi) % 12 === 0) message = 'Right note, but in another octave.';
+    else message = `That was ${name(s.find)}. Try again.`;
   }
   render();
 }
@@ -111,7 +111,7 @@ function render() {
   $('lesson-task').textContent = s.ask || (s.play ? solved ? `You played ${s.play.map(n => n.label).join(' ')}` : `Play ${s.play[at].label}${at ? '' : ` first. ${how}`}` : s.ear ? 'What do you hear?' : '');
   $('lesson-task').hidden = !$('lesson-task').textContent;
   $('lesson-said').textContent = message || (s.find && !solved ? how : '');
-  $('lesson-said').className = solved ? 'right' : wrong ? 'wrong' : '';
+  $('lesson-said').className = solved ? 'right' : '';
   $('lesson-choices').hidden = !s.ear;
   if (s.ear) $('lesson-choices').replaceChildren(...s.ear.map(([name], i) => make('button', { textContent: name, onclick: () => guess(i), disabled: solved })));
   $('lesson-hear').hidden = !s.ear && !sound(s);
@@ -148,7 +148,7 @@ export function openRhythm(id) {
   drawRhythm();
 }
 export function drawRhythm() {
-  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-title').focus({ preventScroll: true }); $('rhythm-now').scrollIntoView({ block: 'nearest' }); });
+  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-title').focus({ preventScroll: true }); $('groove').scrollIntoView({ block: 'nearest' }); });
   $('rhythm-now').hidden = !rhythm;
   if (!rhythm) return;
   $('rhythm-title').textContent = rhythm.title;
