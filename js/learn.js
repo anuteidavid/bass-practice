@@ -148,7 +148,7 @@ export function openRhythm(id) {
   drawRhythm();
 }
 export function drawRhythm() {
-  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-title').focus({ preventScroll: true }); $('groove').scrollIntoView({ block: 'nearest' }); });
+  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-title').focus({ preventScroll: true }); $('rhythm-now').scrollIntoView({ block: 'nearest' }); });
   $('rhythm-now').hidden = !rhythm;
   if (!rhythm) return;
   $('rhythm-title').textContent = rhythm.title;
