@@ -73,6 +73,7 @@ export function refresh() {
   const played = data.takes.length + data.finds.length > 0;
   const max = Math.max(1200, ...days.map(x => x.s)), total = days.reduce((n, x) => n + x.s, 0), run = streak();
   $('progress-title').textContent = total < 60 ? played ? 'Your last results' : 'Your practice will show up here' : `${mins(total)} in the last two weeks`;
+  $('progress-empty').hidden = total >= 60 || played;
   $('streak').textContent = run > 1 ? `${run} days in a row` : '';
   $('days').hidden = total < 60;
   $('days').innerHTML = days.map(({ d, s }, i) => {
