@@ -24,4 +24,5 @@ Use `localhost`, not a file path or a LAN address: browsers only allow the micro
 - Songs you don't have as a file are heard through the computer's sound output (`parec`), only after pressing Write tab or Listen to the song. That audio is deleted once the tab is written
 - `library/` what the built-in tabs are written from: `songs.txt`, `styles.txt` and public-domain Bach scores from the Mutopia Project (mutopiaproject.org). `uv run --no-project --with mido python library/build.py` rewrites `tabs/`. Only add music whose copyright has ended, or that you have a licence for
 - `vendor/alphatab` the tab engine (MPL-2.0), unmodified
+- `vendor/three` draws the 3D bass on Home (three.js r169, MIT), unmodified. It loads only there
 - `js/store.js` settings and history, kept in localStorage

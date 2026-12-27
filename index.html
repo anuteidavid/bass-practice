@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bass practice</title>
-<meta name="description" content="Practise five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
+<meta name="description" content="Practice five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6c8c'/%3E%3Cpath d='M4 8h24M4 12h24M4 16h24M4 20h24M4 24h24' stroke='%23e2b877' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='20' r='5' fill='%23ffc42e'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#2b6c8c" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b4d64" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass.css">
 <!-- Every module at once, instead of one import after another. -->
 <link rel="modulepreload" href="js/main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/home.js" fetchpriority="low">
+<link rel="modulepreload" href="js/glide.js" fetchpriority="low">
 <link rel="modulepreload" href="js/audio.js" fetchpriority="low">
 <link rel="modulepreload" href="js/dsp.js" fetchpriority="low">
 <link rel="modulepreload" href="js/store.js" fetchpriority="low">
@@ -39,7 +42,7 @@
   <span id="neck-at" class="sr" role="status"></span>
   <div class="wrap top">
     <nav aria-label="Main">
-      <a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
+      <a href="#home">Home</a><a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
     </nav>
     <div id="tuner" class="silent" hidden>
       <b id="note">–</b>
@@ -61,6 +64,51 @@
 <div id="undo" hidden><span role="status"></span><button>Undo</button></div>
 
 <main class="wrap">
+  <section id="home" hidden>
+    <div class="scene"><canvas id="bass3d" aria-hidden="true"></canvas><picture id="bass-still" hidden><source srcset="img/bass-tall.webp" media="(max-width: 860px)"><img src="img/bass.webp" alt="" loading="lazy"></picture></div>
+    <div class="stop hero" data-stop="hero">
+      <div class="say">
+        <h1>Practice your <span class="whole">five-string</span> bass</h1>
+        <p>Play a real bass. The page listens and tells you if the note and the timing are right.</p>
+        <div class="row"><button id="home-start" class="main">Start routine</button><button id="home-more">Your progress</button></div>
+      </div>
+      <div class="open-strings card" role="group" aria-label="Hear the open strings"><span>Open strings</span><div id="home-strings"></div></div>
+    </div>
+    <div class="stop" data-stop="status" id="where">
+      <div class="card status">
+        <h2 id="home-now"></h2>
+        <p id="home-streak"></p>
+        <div class="fill" role="img" id="home-fill"><i></i></div>
+        <ul id="home-rows"></ul>
+      </div>
+    </div>
+    <div class="stop left" data-stop="neck"><div class="card">
+      <h2>Learn where every note is</h2>
+      <p>Short lessons start from two frets. Then the app names a note and a string, and you find it.</p>
+      <a class="link" href="#neck">Open Neck</a>
+    </div></div>
+    <div class="stop right" data-stop="groove"><div class="card">
+      <h2>Hear if you rush or drag</h2>
+      <p>Play along with the drums. After eight notes you see how early or late you are, in milliseconds.</p>
+      <a class="link" href="#groove">Open Groove</a>
+    </div></div>
+    <div class="stop left" data-stop="songs"><div class="card">
+      <h2>Play along with a tab</h2>
+      <p>Slow a tab down, repeat one bar, or add your own recording and match the tab to it.</p>
+      <a class="link" href="#songs">Open Songs</a>
+    </div></div>
+    <div class="stop right" data-stop="tune"><div class="card">
+      <h2>Tune up first</h2>
+      <p id="home-tune" role="status">Turn on Listen and play a string. The app names it and says how far off it is.</p>
+      <button id="home-listen">Listen</button>
+    </div></div>
+    <div class="stop end" data-stop="end"><div class="card">
+      <h2>It all stays in this browser</h2>
+      <p>Your history, songs and recordings aren’t uploaded. Save a copy of your history on Today.</p>
+      <div class="row"><button id="home-start-2" class="main">Start routine</button><a class="link" href="#today">Open Today</a></div>
+    </div></div>
+  </section>
+
   <section id="today" hidden>
     <div class="today-head">
       <h1 id="today-title">20 minutes today</h1>
@@ -83,9 +131,9 @@
         <p id="streak"></p>
         <div id="progress-empty" hidden>
           <ol id="week" aria-hidden="true"></ol>
-          <p>Each day you practise fills a bar.</p>
+          <p>Each day you practice fills a bar.</p>
         </div>
-        <ol id="days" aria-label="Minutes practised per day"></ol>
+        <ol id="days" aria-label="Minutes practiced per day"></ol>
         <p id="best"></p>
         <table id="results" hidden><caption class="sr">Recent results</caption><tbody id="results-body"></tbody></table>
         <details>

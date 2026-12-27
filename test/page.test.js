@@ -9,7 +9,7 @@ test('the page preloads exactly the modules it starts with', () => {
   const walk = f => {
     if (seen.has(f)) return;
     seen.add(f);
-    for (const [, next] of read(`js/${f}`).matchAll(/^(?:import|export)[^;]*?from '\.\/([\w-]+\.js)'/gm)) walk(next);
+    for (const [, next] of read(`js/${f}`).matchAll(/^(?:import|export)(?:[^;]*?from)? '\.\/([\w-]+\.js)'/gm)) walk(next);
   };
   walk('main.js');
   const listed = [...read('index.html').matchAll(/rel="modulepreload" href="js\/([\w-]+\.js)"/g)].map(m => m[1]);
