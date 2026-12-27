@@ -1,5 +1,6 @@
 import { nextLesson, open as openLesson, openRhythm } from './learn.js';
 import { ALL } from './lessons.js';
+import { offerUndo } from './undo.js';
 import { data, save, secondsOn, dayKey, daysAgo, streak, restore } from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -61,7 +62,7 @@ function drawRoutine() {
     m.onchange = () => { s.minutes = Math.max(1, Math.min(60, Math.round(+m.value) || 1)); save(); drawRoutine(); };
     const move = by => () => { const [x] = data.routine.splice(i, 1); data.routine.splice(i + by, 0, x); save(); drawRoutine(); };
     li.append(m, name, button('Up', 'Move up', move(-1), i === 0), button('Down', 'Move down', move(1), i === data.routine.length - 1),
-      button('Remove', 'Remove', () => { data.routine.splice(i, 1); save(); drawRoutine(); }));
+      button('Remove', 'Remove', () => { data.routine.splice(i, 1); save(); drawRoutine(); offerUndo(s.name, () => { data.routine.splice(i, 0, s); save(); drawRoutine(); }); }));
     return li;
   }));
 }
@@ -69,8 +70,9 @@ function drawRoutine() {
 // ---- Progress ----
 export function refresh() {
   const days = Array.from({ length: 14 }, (_, i) => { const d = daysAgo(13 - i); return { d, s: secondsOn(dayKey(d)) }; });
+  const played = data.takes.length + data.finds.length > 0;
   const max = Math.max(1200, ...days.map(x => x.s)), total = days.reduce((n, x) => n + x.s, 0), run = streak();
-  $('progress-title').textContent = total < 60 ? 'Your practice will show up here' : `${mins(total)} in the last two weeks`;
+  $('progress-title').textContent = total < 60 ? played ? 'Your last results' : 'Your practice will show up here' : `${mins(total)} in the last two weeks`;
   $('streak').textContent = run > 1 ? `${run} days in a row` : '';
   $('days').hidden = total < 60;
   $('days').innerHTML = days.map(({ d, s }, i) => {

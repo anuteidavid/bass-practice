@@ -1,10 +1,11 @@
 import { STRINGS, STRING_NAMES, noteName } from './theory.js';
 import { on, playNote } from './audio.js';
 
-const svg = document.getElementById('neck'), NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('fretboard'), NS = 'http://www.w3.org/2000/svg';
 const H = 212, TOP = 24, GAP = 36;
 let NUT = 200; // the headstock is to its left
 let width = 0, frets = 12, marks = [], heard = null;
+let at = { string: 1, fret: 0 }, keys = false; // the keyboard's place on the neck
 const listeners = new Set();
 export const onTap = fn => listeners.add(fn);
 
@@ -83,8 +84,8 @@ function draw() {
     pegs.append(g);
   });
   pegs.id = 'pegs';
-  svg.replaceChildren(wood, pegs, el('path', { class: 'ring', id: 'ring' }), el('g', { id: 'marks' }), el('g', { id: 'heard' }));
-  drawMarks(); drawHeard();
+  svg.replaceChildren(wood, pegs, el('path', { class: 'ring', id: 'ring' }), el('g', { id: 'marks' }), el('g', { id: 'heard' }), el('g', { id: 'cursor' }));
+  drawMarks(); drawHeard(); drawCursor();
 }
 function drawMarks() {
   const g = svg.querySelector('#marks');
@@ -94,6 +95,9 @@ function drawMarks() {
     n.append(el('circle', { class: 'under', r: 15, cy: 3 }), el('circle', { class: 'dot', r: 15 }), el('text', { y: 5 }, m.label ?? ''));
     return n;
   }));
+}
+function drawCursor() {
+  svg.querySelector('#cursor')?.replaceChildren(...(keys ? [el('circle', { r: 21, cx: xOf(Math.min(at.fret, frets)), cy: yOf(at.string) })] : []));
 }
 function drawHeard() {
   const g = svg.querySelector('#heard');
@@ -134,9 +138,12 @@ on('note', ({ midi }) => {
 export function mark(list) { marks = list; drawMarks(); reveal(); }
 // On a narrow screen the neck scrolls sideways, so bring the next note into view.
 function reveal() {
-  const box = svg.parentElement, aim = marks.filter(m => m.kind === 'next' && m.fret <= frets);
-  if (!aim.length || box.scrollWidth <= box.clientWidth) return;
-  const x = xOf(aim[0].fret);
+  const aim = marks.find(m => m.kind === 'next' && m.fret <= frets);
+  if (aim) bring(aim.fret);
+}
+function bring(fret) {
+  const box = svg.parentElement, x = xOf(fret);
+  if (box.scrollWidth <= box.clientWidth) return;
   if (x < box.scrollLeft + 40 || x > box.scrollLeft + box.clientWidth - 40) box.scrollTo({ left: x - box.clientWidth / 2, behavior: still.matches ? 'auto' : 'smooth' });
 }
 export const visibleFrets = () => frets;
@@ -151,17 +158,34 @@ function show(midi, forMs) {
 export const ring = show;
 on('pitch', p => show(p ? p.midi : null));
 
-svg.addEventListener('click', e => {
-  const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = (e.clientY - r.top) * H / r.height;
-  const string = 4 - Math.max(0, Math.min(4, Math.round((y - TOP) / GAP)));
-  let fret = 0;
-  while (fret < frets && x > lineX(fret)) fret++;
+function press(string, fret) {
   const midi = STRINGS[string] + fret;
   playNote(midi);
   pluck(string, fret);
   show(midi, 900);
   listeners.forEach(fn => fn({ midi, string, fret }));
-  svg.setAttribute('aria-label', `Five-string neck. Last note: ${noteName(midi)}, ${STRING_NAMES[string]} string, fret ${fret}`);
+}
+svg.addEventListener('click', e => {
+  const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = (e.clientY - r.top) * H / r.height;
+  const string = 4 - Math.max(0, Math.min(4, Math.round((y - TOP) / GAP)));
+  let fret = 0;
+  while (fret < frets && x > lineX(fret)) fret++;
+  at = { string, fret }; keys = false; drawCursor();
+  press(string, fret);
+});
+// From the keyboard: arrows move a ring over the neck, Enter or Space plays that fret.
+const tell = () => { document.getElementById('neck-at').textContent = `${STRING_NAMES[at.string]} string, ${at.fret ? `fret ${at.fret}` : 'open'}, ${noteName(STRINGS[at.string] + at.fret)}`; };
+svg.addEventListener('focus', () => { keys = svg.matches(':focus-visible'); drawCursor(); });
+svg.addEventListener('blur', () => { keys = false; drawCursor(); });
+svg.addEventListener('keydown', e => {
+  if (!keys || e.ctrlKey || e.metaKey || e.altKey) return;
+  const by = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (by) {
+    at = { string: Math.max(0, Math.min(4, at.string + by[0])), fret: Math.max(0, Math.min(frets, at.fret + by[1])) };
+    drawCursor(); bring(at.fret); tell();
+  } else if (e.key === 'Enter' || e.key === ' ') { if (!e.repeat) press(at.string, at.fret); }
+  else return;
+  e.preventDefault(); e.stopPropagation();
 });
 const resize = new ResizeObserver(draw);
 resize.observe(svg);

@@ -87,11 +87,11 @@ function render() {
     if (find) {
       const t = find.target;
       $('prompt').textContent = `${t.name} on the ${STRING_NAMES[t.string]} string`;
-      $('prompt-sub').textContent = find.wrong || `Note ${find.times.length + 1} of ${ROUND}. ${input.live ? 'Play it, or click it on the neck.' : 'Click it on the neck, or press Listen and play it.'}`;
+      $('prompt-sub').textContent = find.wrong || `Note ${find.times.length + 1} of ${ROUND}. ${input.live ? 'Play it, or press it on the neck.' : 'Press it on the neck, or turn on Listen and play it.'}`;
       if (find.shown) marks = [{ ...t, label: t.name, kind: 'root' }];
     } else {
       $('prompt').textContent = 'Learn where every note is';
-      $('prompt-sub').textContent = 'You get a note and a string. Play it, or click it on the neck. The microphone checks the pitch but can’t tell which string you used.';
+      $('prompt-sub').textContent = 'You get a note and a string. Play it, or press it on the neck. The microphone checks the pitch but can’t tell which string you used.';
     }
   } else {
     const notes = boxNotes(), rootPc = pitchClass(n.root), next = run?.notes[run.at];
@@ -100,7 +100,7 @@ function render() {
     ruler($('shape-ruler'), rootName(), shape().degrees);
     $('shape-about').textContent = shape().about;
     $('prompt').textContent = run ? `Play ${next.name}` : `${pretty(rootName())} ${/ian$/.test(shape().name) ? shape().name : shape().name.toLowerCase()}`;
-    $('prompt-sub').textContent = run ? run.wrong || `Note ${run.at + 1} of ${run.notes.length}${run.laps ? `, ${run.laps} time${run.laps > 1 ? 's' : ''} through` : ''}. ${input.live ? '' : 'Click the notes, or press Listen and play them.'}`
+    $('prompt-sub').textContent = run ? run.wrong || `Note ${run.at + 1} of ${run.notes.length}${run.laps ? `, ${run.laps} time${run.laps > 1 ? 's' : ''} through` : ''}. ${input.live ? '' : 'Press the notes on the neck, or turn on Listen and play them.'}`
       : `${tones.map(t => t.name).join('  ')}`;
   }
   if (visible) mark(marks);

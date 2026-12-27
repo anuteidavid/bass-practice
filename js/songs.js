@@ -1,3 +1,4 @@
+import { offerUndo } from './undo.js';
 import { audio, input, latency, on } from './audio.js';
 import { data } from './store.js';
 import { allSongs, saveSong, getFile, saveFile, removeSong, searchCatalogue, searchFiles, fetchFile, stock, stockTab, LOCAL } from './library.js';
@@ -261,7 +262,7 @@ function render() {
     go.disabled = (x.from != null) !== !!tl;
     go.onclick = () => { song.loop = x.from != null ? { from: x.from, to: x.to } : { a: x.a, b: x.b }; song.speed = x.speed; apply(); looped(); };
     del.textContent = 'Remove'; del.className = 'quiet'; del.setAttribute('aria-label', `Remove ${x.name}`);
-    del.onclick = () => { song.loops.splice(i, 1); keep(); render(); };
+    del.onclick = () => { const from = song; song.loops.splice(i, 1); keep(); render(); offerUndo(x.name, () => { if (song !== from) return; song.loops.splice(i, 0, x); keep(); render(); }); };
     li.append(go, del);
     return li;
   }));

@@ -19,7 +19,7 @@ function show(name) {
   if (name === view) return;
   view = name;
   for (const v in VIEWS) {
-    $(v === 'neck' ? 'neck-view' : v).hidden = v !== name; // #neck itself is the drawing
+    $(v === 'neck' ? 'neck-view' : v).hidden = v !== name; // "neck" is the page, #fretboard the drawing
     const link = document.querySelector(`nav a[href="#${v}"]`);
     v === name ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
   }
@@ -32,6 +32,7 @@ function show(name) {
 }
 function openTool(name, set) {
   groove.stop(); drill.stop(); songs.stop();
+  if (name === 'groove') learn.grooveSide(false);
   if (set && data[name]) { Object.assign(data[name], set); save(); VIEWS[name].refresh?.(); }
   if (location.hash !== `#${name}`) location.hash = name;
   show(name);

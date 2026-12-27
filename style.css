@@ -32,7 +32,7 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(120% 90% at 50%
 .wrap { width: min(1280px, 100% - 32px); margin-inline: auto; }
 h1, h2 { font-family: var(--display); line-height: 1.08; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { font-size: clamp(30px, 3.6vw, 48px); font-weight: 640; font-stretch: 112%; }
-h2 { font-size: 24px; font-weight: 620; font-stretch: 100%; }
+h2 { font-size: 24px; font-weight: 640; font-stretch: 100%; }
 p { margin: 0; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
 ::selection { background: var(--act); color: var(--on-act); }
 ::placeholder { color: var(--muted); opacity: 1; }
@@ -82,11 +82,12 @@ header :focus-visible { outline-color: #fff; }
 .neck-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #fff8 transparent; }
 /* Exercises on the neck keep it in view while you read. */
 @media (min-height: 600px) {
+  html:has(#neck-view:not([hidden])) { scroll-padding-top: 228px; } /* or the neck would cover what has focus */
   body:has(#neck-view:not([hidden])) header { display: contents; }
   body:has(#neck-view:not([hidden])) .neck-scroll { position: sticky; top: 0; z-index: 4; background: var(--finish); }
 }
-#neck { display: block; width: 100%; min-width: 680px; height: 212px; cursor: pointer; touch-action: manipulation; }
-#neck text { font: 700 14px Atkinson, system-ui, sans-serif; text-anchor: middle; user-select: none; }
+#fretboard { display: block; width: 100%; min-width: 680px; height: 212px; cursor: pointer; touch-action: manipulation; }
+#fretboard text { font: 700 14px Atkinson, system-ui, sans-serif; text-anchor: middle; user-select: none; }
 .grain { fill: none; stroke: #1d100c; stroke-opacity: .42; stroke-width: 1; }
 .grain.light { stroke: #9a6a35; stroke-opacity: .35; }
 .binding { fill: #efe6cd; }
@@ -95,17 +96,23 @@ header :focus-visible { outline-color: #fff; }
 .post { fill: #f1eee4; stroke: #6d6a62; stroke-width: 2; }
 .peg.on .post { fill: var(--sound); }
 .peg.on .key { fill: #2f2d29; }
-#neck .peg text { fill: #2f2d29; font-size: 16px; }
-#neck .num { fill: #fff; }
+#fretboard .peg text { fill: #2f2d29; font-size: 16px; }
+#fretboard .num { fill: #fff; }
 .mark .dot { fill: #eef3ea; }
-#neck .mark text { fill: #13262f; font-size: 15px; }
+#fretboard .mark text { fill: #13262f; font-size: 15px; }
 .mark.root .dot { fill: #2b6c8c; stroke: #fff; stroke-width: 2.5; }
-#neck .mark.root text { fill: #fff; }
+#fretboard .mark.root text { fill: #fff; }
 .mark.next .dot { fill: var(--sound); stroke: #fff; stroke-width: 2.5; }
-#neck .mark.next text { fill: var(--on-sound); }
+#fretboard .mark.next text { fill: var(--on-sound); }
 .mark.dim .dot { fill: #7d665d; }
-#neck .mark.dim text { fill: #fff; }
+#fretboard .mark.dim text { fill: #fff; }
 .heard { fill: none; stroke: var(--sound); stroke-width: 5; }
+#fretboard:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+#cursor circle { fill: none; stroke: #fff; stroke-width: 3.5; paint-order: stroke; filter: drop-shadow(0 1px 2px #000); }
+#undo { position: fixed; z-index: 6; left: 50%; bottom: 20px; translate: -50% 0; display: flex; gap: 18px; align-items: center; max-width: calc(100% - 32px); padding: 8px 8px 8px 20px; border-radius: 5px; background: #13262f; color: #fff; box-shadow: 0 6px 20px #04141c66; }
+#undo button { background: #e6eee1; color: #13262f; }
+#undo :focus-visible { outline-color: #fff; }
+noscript p { padding: 20px 16px 0; color: #fff; }
 .ring { fill: none; stroke: var(--sound); stroke-width: 3; }
 
 #session { background: #13262f; color: #fff; margin-bottom: 24px; }
@@ -123,7 +130,7 @@ section > div + div { margin-top: 28px; }
 #routine { list-style: none; margin: 20px 0 22px; padding: 0; }
 #routine li { display: flex; gap: 12px; align-items: center; min-height: 64px; border-bottom: 1px solid var(--line); }
 .step-min { width: 60px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
-.step-name { flex: 1; font-size: 21px; font-weight: 560; line-height: 1.25; }
+.step-name { flex: 1; font-size: 21px; font-weight: 600; line-height: 1.25; }
 #routine input { width: 68px; flex: none; }
 #add-step { display: grid; grid-template-columns: 1fr 120px 90px auto; gap: 10px; align-items: end; margin-bottom: 24px; }
 #add-step p { grid-column: 1 / -1; font-size: 16px; }
@@ -175,7 +182,7 @@ details .row { margin-top: 10px; }
 .stepper span { min-width: 112px; text-align: center; }
 .stepper button { width: 44px; padding: 0; }
 .prompt { margin-top: 34px; }
-.prompt h1 { font-size: clamp(34px, 5vw, 64px); font-weight: 680; }
+.prompt h1 { font-size: clamp(34px, 5vw, 64px); font-weight: 640; }
 .prompt p { margin-top: 14px; font-size: 21px; min-height: 3em; white-space: pre-wrap; }
 #shape-more + .row, .prompt + .row { margin-top: 24px; }
 .prompt:has(+ #shape-more:not([hidden])) p { min-height: 0; }
@@ -186,7 +193,7 @@ details .row { margin-top: 10px; }
 .find .file { min-height: 56px; }
 .songs { list-style: none; margin: 8px 0 28px; padding: 0; }
 .songs li { display: flex; gap: 14px; align-items: center; min-height: 72px; border-bottom: 1px solid var(--line); }
-.songs img, .songs .cover { width: 52px; height: 52px; border-radius: 3px; flex: none; background: var(--finish); object-fit: cover; }
+.songs img, .songs .cover { width: 52px; height: 52px; border-radius: 5px; flex: none; background: var(--finish); object-fit: cover; }
 .songs .who { flex: 1; line-height: 1.3; }
 .songs .who b { display: block; font-size: 18px; font-weight: 600; }
 .songs .who span, .songs .has { color: var(--muted); font-size: 16px; }
@@ -239,7 +246,7 @@ textarea { width: 100%; font: 14px/1.35 ui-monospace, monospace; padding: 12px; 
 #loops li { display: flex; gap: 6px; margin-bottom: 8px; }
 .keys { font-size: 16px; }
 
-dialog { border: 0; border-radius: 8px; padding: 24px; width: min(460px, 100% - 32px); background: var(--guard); color: var(--ink); }
+dialog { border: 0; border-radius: 5px; padding: 24px; width: min(460px, 100% - 32px); background: var(--guard); color: var(--ink); }
 dialog::backdrop { background: #0008; }
 dialog > * + label { margin-top: 18px; }
 dialog p { font-size: 16px; margin-top: 6px; }
@@ -279,6 +286,10 @@ dialog p { font-size: 16px; margin-top: 6px; }
 #lesson-said { margin-top: 6px; font-size: 19px; }
 #lesson-said.right { color: var(--act); font-weight: 600; }
 #lesson-choices { margin-top: 12px; }
+#groove > .switch { width: fit-content; }
+#groove-tools, #groove-list { margin-top: 30px; }
+#groove-list { margin-bottom: 8px; }
+#rhythm-title { outline: none; }
 #rhythm-now { background: var(--well); border-radius: 5px; padding: 24px 28px; margin-bottom: 34px; }
 #rhythm-text { margin-top: 8px; font-size: 20px; color: var(--ink); max-width: 68ch; }
 #rhythm-goal { margin: 10px 0 16px; }
@@ -326,6 +337,7 @@ dialog p { font-size: 16px; margin-top: 6px; }
   .options { grid-template-columns: 1fr 1fr; }
   .pair { grid-column: 1 / -1; }
 }
+@media (max-width: 350px) { nav a { padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 #songs > div { margin-top: 0; }

@@ -107,7 +107,7 @@ function render() {
   if (s.ladder) ruler($('lesson-ruler'), s.ladder[0], s.ladder[1].split(' '));
   $('lesson-table').hidden = !s.table;
   if (s.table) $('lesson-table').replaceChildren(make('tbody', {}, ...s.table.map(r => make('tr', {}, ...r.map(c => make('td', { textContent: c }))))));
-  const how = input.live ? 'Play it on your bass.' : 'Click the neck, or press Listen and play it.';
+  const how = input.live ? 'Play it on your bass.' : 'Press it on the neck, or turn on Listen and play it.';
   $('lesson-task').textContent = s.ask || (s.play ? solved ? `You played ${s.play.map(n => n.label).join(' ')}` : `Play ${s.play[at].label}${at ? '' : ` first. ${how}`}` : s.ear ? 'What do you hear?' : '');
   $('lesson-task').hidden = !$('lesson-task').textContent;
   $('lesson-said').textContent = message || (s.find && !solved ? how : '');
@@ -135,13 +135,20 @@ export const toggle = () => { const s = now(), n = s.ear ? s.ear[quiz.pick][1] :
 
 // ---- Rhythm lessons, on the Groove screen
 let rhythm = null, startRhythm;
+// Groove has two sides, like Neck: the drums, and the list of lessons that set them up.
+export function grooveSide(lessons) {
+  $('groove-tools').hidden = lessons; $('groove-list').hidden = !lessons;
+  $('groove-practice').setAttribute('aria-pressed', !lessons);
+  $('groove-lessons').setAttribute('aria-pressed', lessons);
+}
 export function openRhythm(id) {
+  grooveSide(false);
   rhythm = RHYTHM.find(l => l.id === id) || null;
   if (rhythm) startRhythm(rhythm.set);
   drawRhythm();
 }
 export function drawRhythm() {
-  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-now').scrollIntoView({ block: 'nearest' }); });
+  list($('rhythm-list'), RHYTHM, rhythm?.id, id => { openRhythm(id); $('rhythm-title').focus({ preventScroll: true }); $('groove').scrollIntoView({ block: 'nearest' }); });
   $('rhythm-now').hidden = !rhythm;
   if (!rhythm) return;
   $('rhythm-title').textContent = rhythm.title;

@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bass practice</title>
+<meta name="description" content="Practise five-string bass in the browser: theory and rhythm lessons, a drum machine that checks your timing, scales on the neck, and tabs to play along with.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b6c8c'/%3E%3Cpath d='M4 8h24M4 12h24M4 16h24M4 20h24M4 24h24' stroke='%23e2b877' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='20' r='5' fill='%23ffc42e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="font.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<noscript><p>Bass practice needs JavaScript. Turn it on for this page and reload.</p></noscript>
 <header>
-  <div class="neck-scroll"><svg id="neck" role="img" aria-label="Five-string neck. Click a fret to hear it."></svg></div>
+  <div class="neck-scroll"><svg id="fretboard" role="application" tabindex="0" aria-label="Five-string neck. Arrow keys choose a string and fret, Enter plays it."></svg><span id="neck-at" class="sr" role="status"></span></div>
   <div class="wrap top">
     <nav aria-label="Main">
       <a href="#today">Today</a><a href="#groove">Groove</a><a href="#neck">Neck</a><a href="#songs">Songs</a>
@@ -31,6 +33,8 @@
     <div class="row"><button id="session-pause">Pause</button><button id="session-skip">Skip</button><button id="session-end">End</button></div>
   </div>
 </div>
+
+<div id="undo" hidden><span role="status"></span><button>Undo</button></div>
 
 <main class="wrap">
   <section id="today" hidden>
@@ -64,8 +68,10 @@
   </section>
 
   <section id="groove" hidden>
+    <div class="switch" role="group" aria-label="Groove"><button id="groove-practice" aria-pressed="true">Practice</button><button id="groove-lessons" aria-pressed="false">Lessons</button></div>
+    <div id="groove-tools">
     <div id="rhythm-now" hidden>
-      <h2 id="rhythm-title"></h2><p id="rhythm-text"></p><p id="rhythm-goal" role="status"></p>
+      <h2 id="rhythm-title" tabindex="-1"></h2><p id="rhythm-text"></p><p id="rhythm-goal" role="status"></p>
       <div class="row"><button id="rhythm-done">Mark as done</button><button id="rhythm-close" class="quiet">Close</button></div>
     </div>
     <div class="split">
@@ -96,7 +102,8 @@
       <label>Click volume<input id="click" type="range" min="0" max="1" step="0.05"></label>
       <p id="ramp-warning" hidden>The top speed is at or below the current tempo, so it won’t speed up.</p>
     </div>
-    <div><h2>Rhythm lessons</h2><ul id="rhythm-list" class="lessons across"></ul></div>
+    </div>
+    <div id="groove-list" hidden><h1>Rhythm lessons</h1><ul id="rhythm-list" class="lessons across"></ul></div>
   </section>
 
   <section id="neck-view" hidden>
@@ -132,7 +139,7 @@
     <audio id="player" preload="auto"></audio>
     <div id="song-list">
       <h1>Songs</h1>
-      <div class="find"><input id="song-search" type="search" placeholder="Which song do you want to play?" aria-label="Search by song or artist" autocomplete="off"><label class="file">Add a file<input id="song-files" type="file" multiple></label></div>
+      <div class="find"><input id="song-search" type="search" placeholder="Song or artist" aria-label="Search by song or artist" autocomplete="off"><label class="file">Add a file<input id="song-files" type="file" multiple></label></div>
       <p id="list-note" role="status"></p>
       <div id="mine" hidden><h2>Your songs</h2><ul id="library" class="songs"></ul></div>
       <div id="stock" hidden><div class="between"><h2>Tabs ready to play</h2><div id="kinds" class="switch"><button value="Songs" aria-pressed="true">Songs</button><button value="Styles" aria-pressed="false">Styles</button><button value="Bach" aria-pressed="false">Bach</button></div></div><ul id="stock-list" class="songs"></ul></div>

@@ -2,11 +2,13 @@ import { audio, drum, on, latency, input } from './audio.js';
 import { median, spread } from './dsp.js';
 import { data, save } from './store.js';
 import { PATTERNS, offsetFrom, counts } from './groove-math.js';
-import { rhythmTake } from './learn.js';
+import { rhythmTake, grooveSide } from './learn.js';
 
 const $ = id => document.getElementById(id);
 const DIVISIONS = { 1: 'quarters', 2: 'eighths', 3: 'triplets', 4: 'sixteenths' };
 
+// The compressor on the output looks 6 ms ahead, so everything is heard that much after it's scheduled.
+const OUTPUT_DELAY = 0.006;
 let run = null, timer = 0, frame = 0, calibrating = null;
 export const active = () => !!run && !run.calibrate;
 
@@ -42,7 +44,7 @@ export function stop() {
   document.querySelectorAll('#steps .now').forEach(e => e.classList.remove('now'));
   render();
 }
-export const toggle = () => run ? stop() : start();
+export const toggle = () => { if (run) return stop(); grooveSide(false); start(); };
 
 function levels() {
   if (!run) return;
@@ -53,10 +55,11 @@ function levels() {
 function schedule() {
   const ac = audio(), r = run, g = data.groove;
   // A hidden tab only wakes once a second, so queue further ahead there.
-  const ahead = ac.currentTime + (document.hidden ? 1.6 : 0.15);
-  if (r.next < ac.currentTime - 0.2) r.next = ac.currentTime + 0.05; // computer was asleep
+  const ahead = ac.currentTime + (document.hidden ? 1.6 : 0.4);
+  if (r.next < ac.currentTime - 10) r.next = ac.currentTime + 0.05; // computer was asleep
   while (r.next < ahead) {
     const perBeat = r.p.steps / r.p.beats, t = r.next;
+    const heard = t >= ac.currentTime; // after a long stall, skip what was missed and stay on the grid
     if (r.step === 0 && !r.calibrate && r.bar >= 0) {
       const [play, rest] = g.gap.split('/').map(Number);
       r.muted = rest > 0 && r.bar % (play + rest) >= play;
@@ -64,12 +67,12 @@ function schedule() {
     }
     const beatLen = 60 / r.bpm, countIn = r.bar < 0;
     if (r.step % perBeat === 0) {
-      r.beats.push({ t, len: beatLen, countIn });
+      r.beats.push({ t: t + OUTPUT_DELAY, len: beatLen, countIn });
       if (r.beats.length > 32) r.beats.shift();
-      if (!r.muted) drum.click(countIn && !data.groove.click ? r.out : r.click, t, r.step === 0);
+      if (!r.muted && heard) drum.click(countIn && !data.groove.click ? r.out : r.click, t, r.step === 0);
     }
-    if (!countIn && !r.muted) for (const k of ['k', 's', 'h']) if (r.p[k]?.[r.step] === 'x') drum[k](r.drums, t);
-    r.steps.push({ t, step: r.step, bar: r.bar, bpm: r.bpm, muted: r.muted });
+    if (!countIn && !r.muted && heard) for (const k of ['k', 's', 'h']) if (r.p[k]?.[r.step] === 'x') drum[k](r.drums, t);
+    r.steps.push({ t: t + OUTPUT_DELAY, step: r.step, bar: r.bar, bpm: r.bpm, muted: r.muted });
     r.next += beatLen / perBeat;
     if (++r.step === r.p.steps) { r.step = 0; r.bar++; }
   }
@@ -178,6 +181,8 @@ function setBpm(v) {
 export function init() {
   $('pattern').innerHTML = Object.keys(PATTERNS).map(p => `<option>${p}</option>`).join('');
   $('groove-play').onclick = toggle;
+  $('groove-practice').onclick = () => grooveSide(false);
+  $('groove-lessons').onclick = () => { stop(); grooveSide(true); };
   $('tempo').oninput = e => setBpm(+e.target.value);
   $('slower').onclick = () => setBpm(data.groove.bpm - 1);
   $('faster').onclick = () => setBpm(data.groove.bpm + 1);
@@ -196,5 +201,6 @@ export function init() {
   $('ramp-to').onchange = e => { data.groove.rampTo = clamp(+e.target.value, 40, 240); save(); refresh(); };
   for (const k of ['drums', 'click']) $(k).oninput = e => { data.groove[k] = +e.target.value; save(); levels(); };
   on('state', render);
+  document.addEventListener('visibilitychange', () => { if (run) schedule(); }); // queue ahead before the browser slows this tab down
   refresh();
 }
