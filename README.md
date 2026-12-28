@@ -11,7 +11,7 @@ The online version is this folder, served by GitHub Pages from `main`. It has ev
 
 Use `localhost`, not a file path or a LAN address: browsers only allow the microphone on localhost or HTTPS.
 
-- `js/home.js` the home page: what the app does and where your practice stands. `js/stage.js` draws its 3D bass and loads only there, with `vendor/three` (MIT, `entry.js` lists the parts used)
+- `js/home.js` the home page: what the app does and where your practice stands. `js/stage.js` draws its 3D bass and loads only there; `js/passage.js` lays that bass over the drawn neck on the way to the app, with `vendor/three` (MIT, `entry.js` lists the parts used)
 - `assets/bass.glb` the bass, written by `blender -b --factory-startup -P assets/bass.py`. `assets/bass-wide.webp` and `bass-tall.webp` are pictures of it, shown while it loads and where there is no WebGL
 - `js/dsp.js` pitch and pluck detection, plain functions tested in Node
 - `js/audio.js` input, events (`pitch`, `note`, `onset`), drum sounds

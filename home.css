@@ -85,23 +85,62 @@
   #now h2 { padding-inline: 16px; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 19/20) {
-  .scene { min-height: 150svh; align-items: end; }
-  .scene > .wrap, .low > .wrap { padding-block: 60svh 24svh; }
-  .scene:last-child > .wrap { padding-bottom: 110px; }
-  #hero > .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 46svh 100px; gap: 20px; }
-  #hero { min-height: 0; }
+  .scene, .scene:last-child, #hero { min-height: 0; align-items: end; }
+  /* A card stops right above the menu with the bass over it, and the next one is never far below. */
+  .scene > .wrap, .low > .wrap { padding-block: 40svh 0; }
+  .scene:last-child > .wrap { padding-bottom: 28px; }
+  #hero > .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 46svh 0; gap: 34px; }
   .pitch p { font-size: 18px; margin-top: 14px; }
-  .pitch .row { margin-top: 20px; }
+  .pitch .row { margin-top: 18px; }
   #turn-pick { display: none; } /* a finger on the bass does the same */
   #now-list { grid-template-columns: 1fr 1fr; }
   #now-list a { padding-inline: 12px; }
   .tale { width: 100%; padding: 26px 22px; }
   .low .tale { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 560px) {
-  #hero .row > * { flex: 1 1 100%; justify-content: center; }
-  #open-strings button { flex: 1; min-width: 0; }
-  #beat { grid-template-columns: 46px repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 10px; }
+@media (max-width: 860px) and (min-height: 640px) {
+  html:has(#home:not([hidden])) { scroll-snap-type: y proximity; }
+  #hero { scroll-snap-align: start; }
+  .scene .slab { scroll-snap-align: end; }
 }
+@media (max-width: 560px) {
+  #hero h1 { font-size: min(42px, 10.5vw); }
+  .pitch p { font-size: 17px; line-height: 1.4; }
+  .scene .row { gap: 8px; }
+  /* Two buttons side by side while they fit. */
+  .scene .main, .scene .link, .scene .tale .row > * { flex: 1 1 auto; min-height: 50px; padding-inline: 14px; font-size: 16px; }
+  .tale { padding: 22px 18px 18px; gap: 14px; }
+  .tale h2 { font-size: min(26px, 6.4vw); }
+  .tale p { font-size: 17px; line-height: 1.4; }
+  .low .tale { gap: 14px; }
+  .low .tale > div { gap: 12px; }
+  #shape-now { min-height: 4.2em; }
+  .scene #open-strings button { flex: 1; min-width: 0; min-height: 54px; padding: 0; font-size: 21px; }
+  .scene #beat-names { gap: 6px; }
+  .scene #beat-names button { min-height: 44px; padding-inline: 5px; font-size: 15px; }
+  .scene #shapes button { flex-basis: 40%; min-height: 44px; padding-inline: 6px; font-size: 15px; }
+  #beat { grid-template-columns: 46px repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 10px; }
+  #now { padding: 14px 6px 6px; }
+  #now h2 { padding-inline: 12px; }
+  #now-list b { font-size: 17px; }
+  #tabs-list li { padding-block: 9px; }
+  #plan li { grid-template-columns: 56px 1fr; padding-block: 7px; }
+  .tale .small { font-size: 16px; }
+}
+/* An iPhone SE and the like: the title and both buttons still fit on the first screen. */
+@media (max-width: 560px) and (max-height: 700px) { #hero > .wrap { padding-top: 43svh; } #hero h1 { font-size: min(36px, 10.5vw); } .pitch p { font-size: 16px; margin-top: 10px; } .pitch .row { margin-top: 14px; } }
 @media (prefers-reduced-motion: reduce) { #stage canvas, #stage picture, #hears { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { #home .slab, #turn-pick, .pitch .link { background: var(--guard); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* Between the home page and the app, see js/passage.js: the bass passes over the drawn neck and under the panel and the bar. */
+.passing #home { z-index: 1; }
+.passing main.wrap { position: relative; z-index: 2; pointer-events: auto; }
+.passing .top { z-index: 5; }
+body.passing:has(#neck-view:not([hidden])) .top { position: relative; }
+@media (max-width: 860px) { body.passing:has(#home[hidden]) .top { position: relative; } }
+.passing .neck-scroll { z-index: 0 !important; }
+.passing { overflow-x: clip; }
+/* Blurring what moves is what costs the most, and nobody reads through glass that is on its way. */
+.passing :is(.top, .slab, .link, nav, #transport, .neck-scroll, #lane-off > div), .passing::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.passing .top { background: var(--glass-panel); }
+@media (max-width: 860px) { .passing .top { background: none; } }

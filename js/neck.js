@@ -20,6 +20,11 @@ const lineX = f => {
   const scale = (width - NUT - 6) / (1 - 2 ** (-frets / 12)); // true fret spacing
   return NUT + scale * (1 - 2 ** (-f / 12));
 };
+// Where the drawing is on the screen now: its nut, its middle string, the length of a whole string, the space between two and where it ends.
+export function drawnNeck() {
+  const r = svg.getBoundingClientRect();
+  return { nut: r.left + NUT, y: r.top + yOf(2), long: (width - NUT - 6) / (1 - 2 ** (-frets / 12)), gap: GAP, end: r.bottom };
+}
 const pegX = s => NUT > 100 ? NUT - 62 - s * 25 : 20; // staggered along the headstock
 const xOf = f => f === 0 ? NUT - 19 : (lineX(f - 1) + lineX(f)) / 2;
 

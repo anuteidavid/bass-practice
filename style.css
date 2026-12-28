@@ -468,12 +468,15 @@ dialog p { font-size: 16px; margin-top: 6px; }
 
 @media (max-width: 860px) {
   body:not(:has(#neck-view:not([hidden]))) #fretboard { height: 128px; } /* from the first paint, so nothing jumps */
-  .top { grid-template-columns: 1fr; gap: 8px; min-height: 0; margin-block: 0; padding: 10px 0 14px; }
+  .top { grid-template-columns: 1fr; gap: 8px; min-height: 0; margin-block: 0; padding: 8px 0 10px; }
+  .top > .input { justify-self: stretch !important; justify-content: space-between; }
   #tuner { justify-self: stretch !important; border-radius: var(--r-lg); }
   .top > * { grid-column: 1 !important; justify-self: start !important; }
   .top > nav { justify-self: stretch !important; }
   /* The menu floats at the bottom, under your thumb. */
-  nav { position: fixed; z-index: 6; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--rim); }
+  nav { position: fixed; z-index: 6; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--guard) 90%, #0000); box-shadow: var(--rim); }
+  /* What scrolls towards the menu melts away first, so no half line shows around it. */
+  body::after { content: ""; position: fixed; z-index: 2; inset: auto 0 0; height: calc(max(12px, env(safe-area-inset-bottom)) + 92px); pointer-events: none; background: color-mix(in srgb, var(--ground) 72%, #0000); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); mask: linear-gradient(#0000, #000 46%); -webkit-mask: linear-gradient(#0000, #000 46%); }
   nav a { flex: 1 1 auto; min-height: 46px; padding: 0 2px; font-size: 17px; }
   .home-link { flex: 0 1 46px; padding: 0; }
   body { padding-bottom: 72px; }
@@ -483,16 +486,19 @@ dialog p { font-size: 16px; margin-top: 6px; }
   #session .wrap > div:not(.row) { flex-basis: 150px; line-height: 1.3; }
   #session-left { font-size: 30px; }
   #transport .speed input { height: 44px; }
-  .split { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   /* Groove: tempo and Play, then how you did, then the drums, so the result is in view while you play. */
   #groove .split { display: flex; flex-direction: column; gap: 0; }
   #groove .split > div:first-child { display: contents; }
   #groove .split > div:last-child { order: 1; margin-top: 24px; }
   #steps, #groove-tip { order: 2; }
-  main.wrap { padding: 28px 20px 40px; border-radius: 28px; width: calc(100% - 20px); }
+  main.wrap { padding: 22px 18px 30px; border-radius: 28px; width: calc(100% - 20px); margin-bottom: 24px; }
   #learn { grid-template-columns: minmax(0, 1fr); }
   #learn article { order: -1; }
-  #lesson-title { font-size: 32px; }
+  #lesson-title { font-size: 30px; }
+  .prompt { margin-top: 22px; }
+  #learn { margin-top: 18px; }
+  #neck-view .more { display: none; }
   #tuner { grid-row: 3; }
   /* Home is for looking. Listening is one tap away on every other screen, and stays in reach if it is on. */
   body:has(#home:not([hidden])) .top { padding-block: 0; pointer-events: none; }
@@ -516,20 +522,52 @@ dialog p { font-size: 16px; margin-top: 6px; }
   #lesson-text { font-size: 19px; }
   #lesson-table td { padding-right: 10px; min-width: 0; font-size: 17px; }
   #neck-view .switch { width: 100%; }
-  #neck-view .switch button { flex: auto; min-width: min-content; padding-inline: 8px; white-space: normal; line-height: 1.15; }
+  #neck-view .switch button { flex: 1 1 auto; padding-inline: 8px; }
   #steps em { font-size: 13px; }
   #loop-label { margin-left: 0; }
-  #transport { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  #transport { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 10px 12px; align-items: end; }
+  #transport #time { align-self: center; justify-self: center; }
+  #transport label:not(.speed) { grid-auto-flow: row; gap: 0; }
+  #transport select { min-height: 44px; }
   #transport .speed { width: auto; }
   #transport select { width: 100%; }
   #loop-label { grid-column: 1; }
   #loop-clear { justify-self: end; }
-  .find { flex-wrap: wrap; }
-  .find input[type=search] { flex-basis: 100%; }
+  .find { gap: 8px; }
+  .find input[type=search] { font-size: 18px; padding-inline: 14px; }
+  .find .file { flex: none; padding-inline: 16px; }
   #add-step { grid-template-columns: 1fr 1fr; }
-  #add-step label:first-child { grid-column: 1 / -1; }
-  #routine.editing li { flex-wrap: wrap; padding-block: 8px; }
-  #routine.editing .step-name { flex: 1 0 60%; }
+  #add-step label:first-child, #add-step button { grid-column: 1 / -1; }
+  /* The minutes, then the name with its buttons right under it. */
+  #routine.editing li { display: grid; grid-template-columns: 68px 44px 58px 1fr; gap: 0 10px; padding-block: 12px 4px; }
+  #routine.editing .step-name { grid-column: 2 / -1; }
+  #routine.editing li > button { grid-row: 2; padding-inline: 0; justify-content: start; min-height: 44px; font-size: 16px; }
+  #routine.editing button:nth-of-type(1) { grid-column: 2; }
+  #routine.editing button:nth-of-type(2) { grid-column: 3; }
+  #routine.editing button:nth-of-type(3) { grid-column: 4; }
+  .today-head .main { flex: 1 1 auto; }
+  .today-head .row { flex: 1 1 100%; }
+  #lesson-card { padding: 18px; gap: 12px; margin-bottom: 26px; }
+  #lesson-card > div, #lesson-card > button { flex: 1 1 100%; }
+  #days { height: 130px; } #days li { height: 130px; }
+  /* A result is two short lines: what and how it went, then the detail. */
+  #results tr { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 0 8px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+  #results td { padding: 0; border: 0; }
+  #results td:nth-child(3) { font-weight: 600; }
+  #results td:nth-child(4) { grid-column: 2 / -1; color: var(--muted); }
+  #groove-tools .row .main { flex: 1 1 auto; }
+  #bar:empty { display: none; }
+  .stepper span { min-width: 0; width: 64px; white-space: normal; line-height: 1.2; font-size: 16px; }
+  #shape-options { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; }
+  #shape-options label:nth-of-type(2) { grid-column: 2 / -1; }
+  #shape-options label:nth-of-type(3) { grid-column: 1 / 3; }
+  #find-options { width: 100%; }
+  /* A switch sits at the end of its own line. */
+  .options:has(.check) { grid-template-columns: 1fr; gap: 0; padding-top: 6px; }
+  .check { flex-direction: row-reverse; justify-content: space-between; min-height: 52px; }
+  .saved .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .saved .row > :is(input, button) { width: 100%; }
+  .saved .row > :is(input, #loop-save) { grid-column: 1 / -1; }
   #steps { gap: 2px; }
   .switch button { padding-inline: 12px; }
   .options { grid-template-columns: 1fr 1fr; }
@@ -537,10 +575,21 @@ dialog p { font-size: 16px; margin-top: 6px; }
 }
 @media (max-width: 860px), (pointer: coarse) { textarea { font-size: 16px; } } /* iPhones zoom in on anything smaller */
 @media (max-width: 370px) { .input button { padding-inline: 13px; } #bpm { font-size: 56px; } .tempo { gap: 8px; } }
-@media (max-width: 340px) { #bpm { font-size: 42px; } }
+@media (max-width: 350px) {
+  #bpm { font-size: 42px; }
+  #lesson-title, .prompt h1 { font-size: 27px; }
+  .today-head .row { gap: 4px; }
+  .today-head .main { padding-inline: 16px; }
+  #shape-options { grid-template-columns: 70px minmax(0, 1fr); }
+  #shape-options select { padding-inline: 10px 28px; font-size: 16px; }
+  #shape-options label:nth-of-type(3), .stepper { grid-column: 1 / -1; }
+  .stepper { justify-content: space-between; }
+  .stepper span { width: auto; }
+}
 /* What to play, the answer and the next button float over the menu, so a long text never pushes them off the screen. */
 @media (max-width: 860px) and (min-height: 660px) {
-  .act { position: sticky; z-index: 3; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px); margin: 20px -12px 0; padding: 12px; border-radius: var(--r-lg); background: var(--glass-panel); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--panel-edge); }
+  .act { position: sticky; z-index: 3; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 68px); margin: 20px -12px 0; padding: 12px; border-radius: var(--r-lg); background: var(--guard); box-shadow: var(--panel-edge); }
+  body:has(#neck-view:not([hidden]))::after { height: calc(max(12px, env(safe-area-inset-bottom)) + 136px); } /* it also covers the gap between the two */
   #practice { display: contents; } /* so its button can float from the top of the screen's section */
   #lesson-do { margin: 0 0 10px; min-height: 0; }
   #lesson-task { font-size: 19px; }
@@ -550,7 +599,7 @@ dialog p { font-size: 16px; margin-top: 6px; }
   .act .quiet { padding-inline: 8px; }
 }
 /* Little height, such as with the keyboard open: don't cover what's left. */
-@media (max-width: 860px) and (max-height: 430px) { nav { position: static; width: 100%; } body { padding-bottom: 0; } #undo { bottom: 12px; } }
+@media (max-width: 860px) and (max-height: 430px) { nav { position: static; width: 100%; } body { padding-bottom: 0; } body::after { content: none; } #undo { bottom: 12px; } }
 /* No blur, or less transparency asked for: the same shapes, solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass: var(--guard); --glass-panel: var(--guard); } dialog { background: var(--guard); } body:has(#neck-view:not([hidden])) .neck-scroll { background: var(--finish); } }
 @media (prefers-reduced-transparency: reduce) {
@@ -582,4 +631,7 @@ dialog p { font-size: 16px; margin-top: 6px; }
   .songs li:not(:has(.open)) { padding-block: 12px; }
   .songs .who { flex: 1 1 60%; }
   .songs .has { order: 3; flex-basis: 100%; }
+  #stock-list .open { flex-wrap: nowrap; }
+  #stock-list .who { flex: 1; }
+  #stock-list .has { order: 0; flex: none; }
 }

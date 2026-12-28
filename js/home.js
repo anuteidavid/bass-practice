@@ -147,11 +147,14 @@ async function drawTabs() {
 }
 
 // ---- The bass and the scroll
+const tall = matchMedia('(max-width: 860px), (max-aspect-ratio: 19/20)');
 const scenes = [...document.querySelectorAll('#home > .scene')];
 function place(now) {
   if (!visible) return;
   // Each scene's middle is its stop. In between, the bass is on its way from one to the next.
-  const mid = innerHeight / 2, tops = scenes.map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+  // Where the words lie under the bass, it is the end of the card instead: that is where it stops, just above the menu.
+  const mid = tall.matches ? innerHeight - 90 : innerHeight / 2;
+  const tops = scenes.map(s => { if (tall.matches) return s.querySelector('.slab').getBoundingClientRect().bottom; const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
   let n = 0;
   while (n < tops.length - 1 && tops[n + 1] < mid) n++;
   const rest = 0.22, raw = n < tops.length - 1 ? (mid - tops[n]) / (tops[n + 1] - tops[n]) : 0;
@@ -182,6 +185,7 @@ async function load() {
 }
 
 export const active = () => false;
+export const the3d = () => bass;
 export function show(is) {
   visible = is;
   $('home').hidden = !is;

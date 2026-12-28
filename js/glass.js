@@ -77,14 +77,15 @@ export function lens(target, { bezel = 20, bend = 30, split = .07, calm = 8, blu
   return () => { watch.disconnect(); clearTimeout(timer); filter.remove(); target.style.backdropFilter = ''; };
 }
 
-// The bar at the top, or the menu under your thumb on a phone, and the message at the bottom. Nothing that is large or scrolls.
+// The bar at the top and the message at the bottom. Nothing that is large or scrolls.
 export function init() {
   if (!chromium) return;
   const phone = matchMedia('(max-width: 860px)'), $ = s => document.querySelector(s);
   let off = [];
   const fit = () => {
     off.forEach(stop => stop());
-    off = [lens($(phone.matches ? 'header nav' : '.top')), lens($('#undo'), { bezel: 16, bend: 22 })];
+    // Not the menu on a phone: text scrolls right under it, and the bent edge would show it upside down.
+    off = [phone.matches ? () => {} : lens($('.top')), lens($('#undo'), { bezel: 16, bend: 22 })];
   };
   phone.addEventListener('change', fit);
   solid.addEventListener('change', fit);

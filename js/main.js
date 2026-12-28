@@ -10,6 +10,7 @@ import * as today from './today.js';
 import * as learn from './learn.js';
 import * as home from './home.js';
 import * as glass from './glass.js';
+import * as passage from './passage.js';
 
 const $ = id => document.getElementById(id);
 const VIEWS = { home, today, groove, neck: drill, songs };
@@ -19,6 +20,7 @@ let view = '';
 function show(name) {
   if (!(name in VIEWS)) name = 'home';
   if (name === view) return;
+  const seen = passage.look(view, name);
   view = name;
   for (const v in VIEWS) {
     $(v === 'neck' ? 'neck-view' : v).hidden = v !== name; // "neck" is the page, #fretboard the drawing
@@ -31,6 +33,7 @@ function show(name) {
   home.show(name === 'home');
   if (name === 'today') today.refresh();
   scrollTo(0, 0);
+  passage.play(seen);
   document.title = name === 'home' ? 'Bass practice' : `${NAMES[name]} – Bass practice`;
 }
 function openTool(name, set) {

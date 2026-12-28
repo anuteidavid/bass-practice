@@ -14,11 +14,11 @@ const WIDE = [
 ];
 const TALL = [
   { at: [7.6, 0], x: 0.1, y: 0.58, far: 17.6, turn: [-12, -24, -62] },
-  { at: [-1.1, 0], x: 0, y: 0.5, far: 8.6, turn: [-14, 24, -64] },
-  { at: [1.05, 0], x: 0, y: 0.52, far: 6.6, turn: [-22, 0, 0] },
-  { at: [7.5, 0], x: 0, y: 0.52, far: 10, turn: [-26, -26, 14] },
-  { at: [7.4, 0], x: 0, y: 0.5, far: 14, turn: [-8, 24, -70] },
-  { at: [6.2, 0], x: 0, y: 0.5, far: 20, turn: [-10, -28, -66] },
+  { at: [-1.1, 0], x: 0, y: 0.6, far: 8.6, turn: [-14, 24, -64] },
+  { at: [1.05, 0], x: 0, y: 0.78, far: 6.8, turn: [-22, 0, 0] },
+  { at: [7.5, 0], x: 0, y: 0.64, far: 10.5, turn: [-26, -26, 14] },
+  { at: [7.4, 0], x: 0, y: 0.6, far: 14.5, turn: [-8, 24, -70] },
+  { at: [6.2, 0], x: 0, y: 0.6, far: 20, turn: [-10, -28, -66] },
 ];
 const GAUGE = [0.0165, 0.01335, 0.0108, 0.00825, 0.0057]; // string radii, B to G
 const RAD = Math.PI / 180, SCALE = 8.89, UP = new Vector3(0, 1, 0), ACROSS = new Vector3(1, 0, 0);
@@ -147,6 +147,36 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
     sun.target.position.copy(p); sun.position.set(p.x - 4, p.y + 9, p.z + 11);
     sun.target.updateMatrixWorld();
   }
+  // On the way to the app the bass turns flat, and its neck comes to lie exactly over the one drawn there.
+  let lying = 0, flight = null; // 0 is its pose on the page, 1 is on the drawn neck
+  const fade = document.createElement('canvas'), ink = fade.getContext('2d');
+  fade.width = 1; fade.height = 64;
+  for (let i = 0; i < 64; i++) { ink.fillStyle = `rgba(255,255,255,${smooth(1 - i / 63)})`; ink.fillRect(0, i, 1, 1); }
+  // Blending of its own (5): what is already there (200 is none of this, 204 is times this one's alpha), colour and all.
+  const veil = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: new CanvasTexture(fade), transparent: true, depthTest: false, depthWrite: false, toneMapped: false, blending: 5, blendSrc: 200, blendDst: 204 }));
+  veil.position.z = -1; veil.renderOrder = 9; veil.visible = false;
+  scene.add(veil);
+  const focus = new Vector3(), goal = new Vector3(), flat = new Quaternion();
+  const stringGap = f => { const x = fretX(f) / SCALE, [low, high] = [strings[0], strings[4]]; return ((high.nut.y - low.nut.y) * (1 - x) + (high.saddle.y - low.saddle.y) * x) / 4; };
+  // Like a pose, it is held by one point: the part of the neck that ends in the middle of the screen. So the bass stays in view all the way.
+  function lie() {
+    const k = lying < 0.5 ? 4 * lying ** 3 : 1 - (2 - 2 * lying) ** 3 / 2;
+    bass.scale.y = 1; veil.visible = false;
+    if (!k || !flight) return;
+    const { nut, y, long, gap, end } = flight.onto(), half = Math.tan(camera.fov * RAD / 2), unit = long / SCALE, away = height / 2 / half / unit, from = -p.z, far = from ** (1 - k) * away ** k;
+    focus.copy(at).applyQuaternion(qa.copy(q).invert()).lerp(goal.set((width / 2 - nut) / unit, strings[2].nut.y, strings[2].nut.z), k);
+    const x = p.x / (from * half) * (1 - k), up = p.y / (from * half) * (1 - k) + (1 - y / height * 2) * k;
+    bass.quaternion.copy(q).slerp(flat, k);
+    bass.scale.y = 1 + (gap / unit / stringGap(5) - 1) * k; // the drawn strings lie further apart
+    p.set(x * far * half, up * far * half, -far);
+    bass.position.copy(p).sub(focus.multiply(bass.scale).applyQuaternion(bass.quaternion));
+    sun.target.position.copy(p); sun.position.set(p.x - 4, p.y + 9, p.z + 11); sun.target.updateMatrixWorld();
+    // Lying down, the bass is much larger than the screen. All but its neck fades away, so it isn't seen behind the panel.
+    const gone = smooth(Math.min(1, Math.max(0, (lying - 0.2) / 0.5))), edge = 130, to = end + 110;
+    veil.visible = gone > 0;
+    veil.scale.set(2 * half * camera.aspect, 2 * half, 1);
+    veil.material.map.repeat.y = height / edge; veil.material.map.offset.y = (to * gone + (height + edge) * (1 - gone) - height) / edge;
+  }
   function frame(now) {
     raf = 0;
     if (!on) return;
@@ -157,6 +187,12 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
     const go = (from, to, k) => { const next = from + (to - from) * k; if (Math.abs(to - next) < 0.0004) return to; moving = true; return next; };
     place = go(place, aim, ease); spin = go(spin, spinAim, quick); tip = go(tip, tipAim, quick);
     lean.x = go(lean.x, leanAim.x, ease * 0.6); lean.y = go(lean.y, leanAim.y, ease * 0.6);
+    if (flight) {
+      flight.start ??= now; // the first frame can come late
+      lying = flight.from + (flight.to - flight.from) * Math.min(1, Math.max(0, (now - flight.start) / flight.ms));
+      moving = true;
+      if (lying === 0 && flight.to === 0) flight = null;
+    }
     if (entered < 1) { entered = Math.min(1, entered + dt / 1.9); moving = true; }
     for (const s of strings) {
       const age = clock - s.born, left = age < 2.4 ? s.power * Math.exp(-age * 2.1) : 0;
@@ -173,10 +209,10 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
       if (k < 1 || live) moving = true;
     }
     moved = moving;
-    if (moving) { lay(); renderer.render(scene, camera); wake(); }
+    if (moving) { lay(); lie(); renderer.render(scene, camera); wake(); }
   }
   // A slow computer gets fewer pixels, then no shadows, so listening and scrolling stay smooth.
-  let slow = 0, plain = 0;
+  let slow = 0, plain = 0; // see pace
   function pace(gap) {
     slow = Math.max(0, slow + (gap > 34 ? 1 : -0.5));
     if (slow < 12 || plain > 2) return;
@@ -270,6 +306,9 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
     run(is) { if (is === on) return; on = is; if (on) { size(); stir(); } },
     // Where the page is, counted in scenes: 0 is the hero, 1.5 is halfway between the second and the third.
     // In the hero the bass scrolls away with the words (up, in screen heights), so they never run over it.
+    // to: 1 lies down over the neck that onto() describes, 0 gets up again.
+    fly(to, ms, onto) { flight = { from: 1 - to, to, ms, onto, start: null }; lying = 1 - to; entered = 1; stir(); },
+    land() { flight = null; lying = 0; stir(); },
     go(n, up, now) { lift = up * 2; aim = Math.max(0, Math.min(poses.length - 1, n)); if (now) place = aim; stir(); },
     turn(deg) { spinAim = deg; stir(); },
     rest() { if (!spinAim && !tipAim) return; spinAim = Math.round(spinAim / 360) * 360; tipAim = 0; if (spinAim) { spin -= spinAim; spinAim = 0; } onTurn?.(0); stir(); },
