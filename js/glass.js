@@ -77,17 +77,11 @@ export function lens(target, { bezel = 20, bend = 30, split = .07, calm = 8, blu
   return () => { watch.disconnect(); clearTimeout(timer); filter.remove(); target.style.backdropFilter = ''; };
 }
 
-// The bar at the top and the message at the bottom. Nothing that is large or scrolls.
+// Only the message at the bottom. The bar had one too, but it was redrawn on every frame that something moved under it.
 export function init() {
   if (!chromium) return;
-  const phone = matchMedia('(max-width: 860px)'), $ = s => document.querySelector(s);
-  let off = [];
-  const fit = () => {
-    off.forEach(stop => stop());
-    // Not the menu on a phone: text scrolls right under it, and the bent edge would show it upside down.
-    off = [phone.matches ? () => {} : lens($('.top')), lens($('#undo'), { bezel: 16, bend: 22 })];
-  };
-  phone.addEventListener('change', fit);
+  let off = () => {};
+  const fit = () => { off(); off = lens(document.querySelector('#undo'), { bezel: 16, bend: 22 }); };
   solid.addEventListener('change', fit);
   fit();
 }

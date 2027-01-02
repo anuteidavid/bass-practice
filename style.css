@@ -1,7 +1,7 @@
 /* The page is glass over lacquer. The ground is a painted body with slow light in it, the tools lie on slabs of clear glass,
    and the neck is still a real wooden thing on top. Whatever makes sound sits on rosewood, marigold only ever means "sounding now", red only "wrong".
-   Only what floats over moving content blurs it: the bar, playback, the answer dock, dialogs, messages. Everything lying on the ground is
-   plain see-through glass, because the ground is already soft, and glass never lies on glass. */
+   Only dialogs and messages, which come and go, blur what is behind them. A blur is redrawn on every frame that something moves under it,
+   and on a 4K screen even the one in the bar took Songs from 58 frames a second to 15. So the bar, playback and the neck are nearly solid. What lies on the ground is plain see-through glass, because the ground is already soft, and glass never lies on glass. */
 @property --fill { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 :root {
   color-scheme: light dark;
@@ -52,15 +52,14 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; background: var(--ground); caret-color: var(--act); color: var(--ink); font: 18px/1.45 Atkinson, system-ui, sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
-/* The ground: lacquer with light in it. It is fixed and drifts by itself, never with the scroll, and in steps too small to see, so it isn't redrawn on every frame. */
-body::before { content: ""; position: fixed; z-index: -1; inset: -14vmax; pointer-events: none; animation: drift 80s steps(480) infinite alternate; background:
+/* The ground: lacquer with light in it. It is fixed and stays still: when it moved, all the glass on it had to be blurred again, on every page. */
+body::before { content: ""; position: fixed; z-index: -1; inset: -14vmax; pointer-events: none; transform: rotate(.5deg); background:
   radial-gradient(42vmax 34vmax at 24% 26%, light-dark(#5fbcd2cc, #187a9185), #0000 72%),
   radial-gradient(36vmax 40vmax at 84% 58%, light-dark(#d95a6e70, #8a1530b3), #0000 70%),
   radial-gradient(40vmax 30vmax at 16% 84%, light-dark(#f2bf6f99, #9a622b66), #0000 70%),
   radial-gradient(46vmax 32vmax at 62% 90%, light-dark(#6cc6d2b3, #0f748a80), #0000 72%),
   radial-gradient(30vmax 22vmax at 66% 20%, light-dark(#ffffffb3, #3aa7bb40), #0000 70%),
   linear-gradient(168deg, light-dark(#b9dfe8, #0d4256) 12%, light-dark(#d5ebec, #08303f) 52%, light-dark(#eaf4ee, #051b25)); }
-@keyframes drift { from { transform: translate3d(-3vmax, -2vmax, 0) rotate(-2deg); } to { transform: translate3d(4vmax, 3vmax, 0) rotate(3deg); } }
 .wrap { width: min(1280px, 100% - 32px); margin-inline: auto; }
 .slab { background: var(--slab); border-radius: var(--r-xl); box-shadow: var(--rim); }
 .chip { background: var(--chip); border-radius: var(--r-pill); box-shadow: var(--rim-small); }
@@ -158,7 +157,7 @@ nav a[aria-current], .switch [aria-pressed=true] { background: var(--chip-over);
 
 /* The bar floats over the page and stays while you scroll. On Neck the neck itself stays instead. */
 @media (min-width: 861px) {
-  .top { border-radius: var(--r-pill); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--rim); }
+  .top { border-radius: var(--r-pill); background: color-mix(in srgb, var(--guard) 93%, #0000); box-shadow: var(--rim); }
 }
 @media (min-width: 861px) and (max-width: 1240px) {
   .top { grid-template-columns: auto 1fr auto; gap: 10px; }
@@ -197,7 +196,7 @@ body:has(#home:not([hidden])) :is(#session, #input-error) { position: fixed; z-i
   html:has(#neck-view:not([hidden])) { scroll-padding-top: 228px; } /* or the neck would cover what has focus */
 }
 body:has(#neck-view:not([hidden])) header { display: contents; }
-body:has(#neck-view:not([hidden])) .neck-scroll { position: sticky; top: 0; z-index: 4; background: color-mix(in srgb, var(--finish) 84%, #0000); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: inset 0 -1px 0 light-dark(#ffffffb3, #ffffff2e), 0 14px 24px -18px light-dark(#0e3a4a59, #000c12b8); }
+body:has(#neck-view:not([hidden])) .neck-scroll { position: sticky; top: 0; z-index: 4; background: color-mix(in srgb, var(--finish) 96%, #0000); box-shadow: inset 0 -1px 0 light-dark(#ffffffb3, #ffffff2e), 0 14px 24px -18px light-dark(#0e3a4a59, #000c12b8); }
 #fretboard { display: block; width: 100%; min-width: 680px; height: 212px; cursor: pointer; touch-action: manipulation; }
 /* On Groove and Songs the neck only follows along, so the tool gets the room. */
 body:has(#groove:not([hidden]), #songs:not([hidden])) #fretboard { height: 128px; }
@@ -246,7 +245,7 @@ main.wrap > section:not([hidden]) { animation: enter .42s var(--ease); }
 #song-open:not([hidden]) { animation: enter .42s var(--ease); }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
 @media (min-width: 861px) {
-  @keyframes enter { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
   #today .split > div:last-child { animation: enter .42s .05s var(--ease) backwards; }
 }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 72px; }
@@ -374,7 +373,7 @@ progress { appearance: none; width: 100%; height: 10px; margin-bottom: 14px; bor
 ::-moz-progress-bar { border-radius: 5px; background: var(--act); }
 a { color: inherit; }
 .link { text-decoration: none; }
-#transport { position: sticky; top: 8px; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-inline: -12px; padding: 10px 14px 10px 10px; border-radius: var(--r-xl); background: var(--glass-panel); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--panel-edge); }
+#transport { position: sticky; top: 8px; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-inline: -12px; padding: 10px 14px 10px 10px; border-radius: var(--r-xl); background: color-mix(in srgb, var(--guard) 95%, #0000); box-shadow: var(--panel-edge); }
 @media (min-width: 861px) and (min-height: 600px) { #transport { top: 84px; } body:has(#tuner:not([hidden])) #transport { top: 100px; } }
 #transport .speed { width: 170px; }
 #transport .speed input { height: 32px; }
@@ -476,7 +475,7 @@ dialog p { font-size: 16px; margin-top: 6px; }
   /* The menu floats at the bottom, under your thumb. */
   nav { position: fixed; z-index: 6; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--guard) 90%, #0000); box-shadow: var(--rim); }
   /* What scrolls towards the menu melts away first, so no half line shows around it. */
-  body::after { content: ""; position: fixed; z-index: 2; inset: auto 0 0; height: calc(max(12px, env(safe-area-inset-bottom)) + 92px); pointer-events: none; background: color-mix(in srgb, var(--ground) 72%, #0000); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); mask: linear-gradient(#0000, #000 46%); -webkit-mask: linear-gradient(#0000, #000 46%); }
+  body::after { content: ""; position: fixed; z-index: 2; inset: auto 0 0; height: calc(max(12px, env(safe-area-inset-bottom)) + 92px); pointer-events: none; background: color-mix(in srgb, var(--ground) 94%, #0000); mask: linear-gradient(#0000, #000 46%); -webkit-mask: linear-gradient(#0000, #000 46%); }
   nav a { flex: 1 1 auto; min-height: 46px; padding: 0 2px; font-size: 17px; }
   .home-link { flex: 0 1 46px; padding: 0; }
   body { padding-bottom: 72px; }

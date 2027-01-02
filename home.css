@@ -28,8 +28,8 @@
 .scene .main { min-height: 54px; padding-inline: 28px; }
 .scene .link { min-height: 54px; border-radius: var(--r-pill); }
 .scene .link.main { color: var(--on-act); background: var(--act); }
-.pitch .link { background: var(--chip); box-shadow: var(--rim-small); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
-#turn-pick { width: 220px; padding: 10px 18px 4px; border-radius: var(--r-lg); background: var(--chip); box-shadow: var(--rim-small); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); color: var(--ink); font-size: 16px; font-weight: 600; gap: 0; }
+.pitch .link { background: var(--chip); box-shadow: var(--rim-small); }
+#turn-pick { width: 220px; padding: 10px 18px 4px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--guard) 88%, #0000); box-shadow: var(--rim-small); color: var(--ink); font-size: 16px; font-weight: 600; gap: 0; }
 
 #now { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 28px; align-items: center; padding: 14px 14px 14px 28px; border-radius: var(--r-xl); }
 #now-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -58,8 +58,8 @@
 .low .tale { width: 100%; grid-template-columns: 1fr 1fr; gap: 24px 56px; }
 .low .tale > div { display: grid; gap: 16px; align-content: start; }
 .low > .wrap { padding-bottom: 25svh; }
-/* These slabs lie right on the bass, so they blur it enough to read over any part of it. */
-#home .slab { background: light-dark(#eef6f3d4, #0a2733cc); backdrop-filter: blur(26px) saturate(1.7); -webkit-backdrop-filter: blur(26px) saturate(1.7); }
+/* These slabs lie right on the bass, so they are nearly solid. Blurring it instead cost more than drawing it. */
+#home .slab { background: light-dark(#eef6f3f8, #0a2733f7); }
 #shape-now { min-height: 4.4em; }
 #beat { display: grid; grid-template-columns: 52px repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: center; padding: 14px; border-radius: var(--r-md); background: var(--wood); color: var(--pearl); font-size: 15px; }
 #beat i { height: 22px; border-radius: 4px; background: #ffffff12; }
@@ -130,7 +130,7 @@
 /* An iPhone SE and the like: the title and both buttons still fit on the first screen. */
 @media (max-width: 560px) and (max-height: 700px) { #hero > .wrap { padding-top: 43svh; } #hero h1 { font-size: min(36px, 10.5vw); } .pitch p { font-size: 16px; margin-top: 10px; } .pitch .row { margin-top: 14px; } }
 @media (prefers-reduced-motion: reduce) { #stage canvas, #stage picture, #hears { transition: none; } }
-@media (prefers-reduced-transparency: reduce) { #home .slab, #turn-pick, .pitch .link { background: var(--guard); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { #home .slab, #turn-pick, .pitch .link { background: var(--guard); } }
 
 /* Between the home page and the app, see js/passage.js: the bass passes over the drawn neck and under the panel and the bar. */
 .passing #home { z-index: 1; }
@@ -141,6 +141,4 @@ body.passing:has(#neck-view:not([hidden])) .top { position: relative; }
 .passing .neck-scroll { z-index: 0 !important; }
 .passing { overflow-x: clip; }
 /* Blurring what moves is what costs the most, and nobody reads through glass that is on its way. */
-.passing :is(.top, .slab, .link, nav, #transport, .neck-scroll, #lane-off > div), .passing::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.passing .top { background: var(--glass-panel); }
-@media (max-width: 860px) { .passing .top { background: none; } }
+.passing #lane-off > div { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

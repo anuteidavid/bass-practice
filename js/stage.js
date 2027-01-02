@@ -24,6 +24,7 @@ const GAUGE = [0.0165, 0.01335, 0.0108, 0.00825, 0.0057]; // string radii, B to 
 const RAD = Math.PI / 180, SCALE = 8.89, UP = new Vector3(0, 1, 0), ACROSS = new Vector3(1, 0, 0);
 const fretX = f => SCALE * (1 - 2 ** (-f / 12));
 const between = f => f ? (fretX(f - 1) + fretX(f)) / 2 : -0.16;
+const MOST = 1.6e6; // pixels
 const smooth = t => t * t * (3 - 2 * t);
 
 export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
@@ -31,6 +32,7 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // the shadows only change when the bass turns, see frame
   const scene = new Scene(), camera = new PerspectiveCamera(30, 1, 0.5, 60), bass = new Group();
   scene.add(bass);
 
@@ -194,6 +196,7 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
       if (lying === 0 && flight.to === 0) flight = null;
     }
     if (entered < 1) { entered = Math.min(1, entered + dt / 1.9); moving = true; }
+    const turning = moving;
     for (const s of strings) {
       const age = clock - s.born, left = age < 2.4 ? s.power * Math.exp(-age * 2.1) : 0;
       s.uniforms.uTime.value = age;
@@ -208,6 +211,7 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
       d.mesh.material = live ? d.now : d.rest;
       if (k < 1 || live) moving = true;
     }
+    if (turning) renderer.shadowMap.needsUpdate = true;
     moved = moving;
     if (moving) { lay(); lie(); renderer.render(scene, camera); wake(); }
   }
@@ -230,7 +234,8 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
     const tall = matchMedia('(max-width: 860px), (max-aspect-ratio: 19/20)').matches; // where home.css stacks the words under the bass
     poses = tall ? TALL : WIDE;
     back = tall ? 1 : Math.max(1, 1.5 / (w / h)); // a narrower window steps back, so the bass keeps to its side
-    renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75) * [1, 0.75, 0.6, 0.45][plain]);
+    // A big screen has more pixels than a small graphics chip can fill 60 times a second, so there is a limit to them all together.
+    renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75, Math.sqrt(MOST / (w * h))) * [1, 0.75, 0.6, 0.45][plain]);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     stir();
@@ -335,6 +340,6 @@ export async function stage(canvas, { file, still = false, onPluck, onTurn }) {
       });
       stir();
     },
-    shot() { lay(); renderer.render(scene, camera); return canvas.toDataURL('image/webp', 0.9); },
+    shot() { lay(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); return canvas.toDataURL('image/webp', 0.9); },
   };
 }
